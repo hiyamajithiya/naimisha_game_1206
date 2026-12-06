@@ -3,7 +3,8 @@ import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { CompleteScreen } from './app/CompleteScreen';
 import { DialogueBox } from './app/DialogueBox';
 import { GameCanvas } from './app/GameCanvas';
-import { Hud } from './app/Hud';
+import { FullscreenButton } from './app/Fullscreen';
+import { Hud, SoundButton } from './app/Hud';
 import { LoreCard } from './app/LoreCard';
 import { PuzzleBar } from './app/PuzzleBar';
 import { ResolutionPanels } from './app/ResolutionPanels';
@@ -68,10 +69,17 @@ export default function App() {
           </motion.div>
         )}
         <motion.div key={screen} className="fade" aria-hidden="true" initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 0.9, ease: 'easeOut' }} />
+        {!inGame && (
+          <div className="corner">
+            <SoundButton />
+            <FullscreenButton />
+          </div>
+        )}
         <LoreCard />
         <div className="rotate">
           <span className="rotate-icon" aria-hidden="true" />
           {t('ui.rotate')}
+          <FullscreenButton />
         </div>
       </main>
     </MotionConfig>

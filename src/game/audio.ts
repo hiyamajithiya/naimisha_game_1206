@@ -124,6 +124,12 @@ const CAST: Record<string, [number, number, number]> = {
   rabbit: [1, 1.7, 1.1], deer: [2, 1.2, 0.82], monkey: [3, 1.5, 1.35], jugnu: [4, 2, 1.15], unicorn: [5, 1.6, 0.95], pony: [6, 1, 1.05], elephant: [7, 0.3, 0.8],
 };
 let speechTimer = 0;
+// Chrome fills its voice list lazily: ask once at load so the first line can be spoken.
+try {
+  speechSynthesis.getVoices();
+} catch {
+  /* no speech support */
+}
 
 export function hush() {
   clearTimeout(speechTimer);

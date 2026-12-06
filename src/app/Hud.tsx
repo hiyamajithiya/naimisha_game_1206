@@ -9,12 +9,30 @@ import { GearIcon, LampIcon, SoundIcon } from './art';
 import { FullscreenButton } from './Fullscreen';
 import { LangSwitch } from './LangSwitch';
 
+/** Mute toggle for effects, ambience and read-aloud. */
+export function SoundButton() {
+  const t = useT();
+  const [mute, setMute] = useState(isMuted);
+  return (
+    <button
+      className="btn icon"
+      aria-label={t('ui.sound')}
+      aria-pressed={!mute}
+      onClick={() => {
+        setMuted(!mute);
+        setMute(!mute);
+      }}
+    >
+      <SoundIcon off={mute} />
+    </button>
+  );
+}
+
 export function Hud() {
   const t = useT();
   const s = useStore((st) => st);
   const [menu, setMenu] = useState(false);
   const [confirm, setConfirm] = useState(false);
-  const [mute, setMute] = useState(isMuted);
   const busy = !!s.dialogue || s.puzzle.open || !!s.loreOpen;
   const objective = s.screen === 'hub' ? 'obj.hub' : s.quest === 'COMPLETE' ? 'obj.complete' : `obj.${s.quest.toLowerCase()}`;
   const closeMenu = () => {
@@ -43,17 +61,7 @@ export function Hud() {
         <span className="lamp-count" title={t('ui.lore')}>
           <LampIcon /> {s.loreFound.length}/{LORE_IDS.length}
         </span>
-        <button
-          className="btn icon"
-          aria-label={t('ui.sound')}
-          aria-pressed={!mute}
-          onClick={() => {
-            setMuted(!mute);
-            setMute(!mute);
-          }}
-        >
-          <SoundIcon off={mute} />
-        </button>
+        <SoundButton />
         <FullscreenButton />
         <button className="btn icon" aria-label={t('ui.settings')} aria-expanded={menu} onClick={() => (menu ? closeMenu() : setMenu(true))}>
           <GearIcon />

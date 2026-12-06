@@ -15,7 +15,7 @@ import { enterForest, store } from './state/store';
 if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { __store: store, __enterForest: enterForest });
 
 // Installable app with offline play. Built site only (needs HTTPS or localhost); failure is harmless.
-if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+if (import.meta.env.PROD && import.meta.env.MODE !== 'single' && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
