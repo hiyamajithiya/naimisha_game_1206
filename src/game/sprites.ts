@@ -940,6 +940,12 @@ export function sprite(scene: Phaser.Scene, key: string, x = 0, y = 0) {
   return scene.add.image(x, y, key).setOrigin(key === 'ground' || s.fy === 0 ? 0 : 0.5, s.fy / s.h).setScale(1 / (s.ss ?? SS));
 }
 
+/** Phaser built-in glow (WebGL only; the Canvas renderer has no FX, so the object is left as painted). */
+export function glow<T extends Phaser.GameObjects.Image | Phaser.GameObjects.Graphics>(obj: T, color = 0xffd27a, strength = 3) {
+  obj.postFX?.addGlow(color, strength, 0, false, 0.1, 12);
+  return obj;
+}
+
 /** Prop standing on the ground with a soft contact shadow thrown down-right, away from the light. */
 export function prop(scene: Phaser.Scene, key: string, x: number, y: number, shadowW: number) {
   const sh = sprite(scene, 'shadow').setPosition(shadowW * 0.12, 2).setScale(shadowW / 128, shadowW / 150);

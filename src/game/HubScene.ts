@@ -3,7 +3,7 @@ import { enterForest, setAnchor, shineLight, store } from '../state/store';
 import { Companion, Player } from './actors';
 import { input } from './input';
 import { HUB, VIEW } from './map';
-import { Dusk, atmosphere, prop, sprite } from './sprites';
+import { Dusk, atmosphere, glow, prop, sprite } from './sprites';
 
 export class HubScene extends Phaser.Scene {
   private player!: Player;
@@ -23,7 +23,7 @@ export class HubScene extends Phaser.Scene {
     prop(this, 'banyan', 350, 300, 230).img.setScale(0.5);
 
     const portal = prop(this, 'portal', HUB.portal.x, HUB.portal.y, 170);
-    portal.img.setScale(0.44);
+    glow(portal.img.setScale(0.44), 0x7fe0ff, 3);
     portal.root.setDepth(HUB.portal.y - 12);
     const swirl = sprite(this, 'swirl', 0, -82).setBlendMode(Phaser.BlendModes.ADD).setScale(0.36);
     portal.root.add(swirl);

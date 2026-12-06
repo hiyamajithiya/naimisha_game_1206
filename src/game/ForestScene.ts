@@ -9,7 +9,7 @@ import {
   BANYAN, BIG_TREE, DEER, GATHERING, INTERACT_RADIUS, LAMPS, LAMP_RADIUS, LION, MONKEY, OBSTACLES, POND, POND_EDGE,
   RABBIT_AT_WELL, SPAWN, STONES_X, STONE_Y, VIEW, WELL, WORLD, inPond,
 } from './map';
-import { Dusk, atmosphere, prop, sprite } from './sprites';
+import { Dusk, atmosphere, glow, prop, sprite } from './sprites';
 
 type Target = { x: number; y: number; r: number; act: () => void; mark: boolean; markY: number };
 
@@ -57,7 +57,7 @@ export class ForestScene extends Phaser.Scene {
     this.npc('lion', LION.x, LION.y, 130, 0.62);
     for (const l of LAMPS) {
       prop(this, 'diya', l.x, l.y, 40);
-      const f = sprite(this, 'flame', l.x, l.y - 12).setDepth(l.y + 1).setVisible(false);
+      const f = glow(sprite(this, 'flame', l.x, l.y - 12).setDepth(l.y + 1).setVisible(false), 0xffb347, 5);
       this.tweens.add({ targets: f, scaleY: 0.58, angle: 4, duration: 260, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       this.flames.push(f);
     }
@@ -76,9 +76,9 @@ export class ForestScene extends Phaser.Scene {
       this.tweens.add({ targets: g, alpha: 0.7, x: g.x + 18, duration: 1500 + i * 210, yoyo: true, repeat: -1, delay: i * 260, ease: 'Sine.easeInOut' });
     }
     this.ring = this.add.graphics().lineStyle(4, 0xf5cf72).strokeEllipse(0, 0, 80, 36).setDepth(3).setVisible(false);
-    this.lotus = sprite(this, 'lotus', STONES_X[REFLECTION_CONFIG.markStone], STONE_Y + 78).setDepth(4).setVisible(false);
+    this.lotus = glow(sprite(this, 'lotus', STONES_X[REFLECTION_CONFIG.markStone], STONE_Y + 78).setDepth(4).setVisible(false), 0xffe08a, 2.5);
     this.reflection = sprite(this, store.get().avatar === 'girl' ? 'girl' : 'player').setDepth(5).setAlpha(0.5).setTint(0xa8dfe6).setVisible(false);
-    this.marker = sprite(this, 'marker').setDepth(6600);
+    this.marker = glow(sprite(this, 'marker').setDepth(6600), 0xffd27a, 4);
 
     const { avatar, companion } = store.get();
     this.player = new Player(this, SPAWN.x, SPAWN.y, avatar);
@@ -94,6 +94,7 @@ export class ForestScene extends Phaser.Scene {
   private npc(key: string, x: number, y: number, shadowW: number, scale = 0.5) {
     const { root, img } = prop(this, key, x, y, shadowW);
     img.setScale(scale);
+    glow(img, key === 'lion' ? 0xffa64d : 0xbfe6ff, key === 'lion' ? 2.5 : 1.2);
     // Tap an animal to hear its call.
     img.setInteractive().on('pointerdown', () => voice(key));
     // breathing idle: stretch from the feet

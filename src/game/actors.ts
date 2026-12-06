@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import type { Avatar, CompanionId } from '../state/types';
 import { sfx, voice } from './audio';
 import { getMove } from './input';
-import { prop, sprite } from './sprites';
+import { glow, prop, sprite } from './sprites';
 
 const SPEED = 220;
 
@@ -16,7 +16,7 @@ export class Player {
   constructor(scene: Phaser.Scene, x: number, y: number, avatar: Avatar) {
     const p = prop(scene, avatar === 'girl' ? 'girl' : 'player', x, y, 46);
     this.root = p.root;
-    this.body = p.img;
+    this.body = glow(p.img, 0xbfe6ff, 1.2); // moonlit rim so the avatar reads against the dark forest
   }
 
   /** Flat collision at the feet; each axis is tried separately so the player slides along obstacles. */
@@ -79,6 +79,7 @@ export class Companion {
       this.root = p.root;
       this.body = p.img;
     }
+    glow(this.body, 0xffd27a, this.fly ? 4 : 2.5);
     // Tap the companion to hear it.
     this.body.setInteractive().on('pointerdown', () => voice(kind));
     this.glow = sprite(scene, 'light', x, y).setBlendMode(Phaser.BlendModes.ADD).setTint(0xffc860).setDepth(6000);
