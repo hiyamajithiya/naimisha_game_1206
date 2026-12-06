@@ -43,6 +43,12 @@ export function findLore(id: string) {
 export const openLore = (id: string) => store.set({ loreOpen: id, loreNew: state.loreNew === id ? null : state.loreNew });
 export const closeLore = () => store.set({ loreOpen: null });
 
+/** Where the current speaker is on screen (0..1 of the view), so the speech bubble can sit beside them. */
+export function setAnchor(x: number, y: number) {
+  const a = state.anchor;
+  if (Math.abs(a.x - x) > 0.004 || Math.abs(a.y - y) > 0.004) store.set({ anchor: { x, y } });
+}
+
 export function startDialogue(id: DialogueId) {
   if (!state.dialogue) store.set({ dialogue: { id, line: 0 } });
 }
@@ -77,9 +83,13 @@ export function playAgain() {
   enterForest();
 }
 
-/** Jugnu's Light of Discovery. Only reveals something at the pond during the reflection step. */
-export function shineLight(atPond: boolean) {
+/** Jugnu's Light of Discovery: wakes a hidden lamp nearby, or reveals the lotus mark at the pond. */
+export function shineLight(atPond: boolean, lamp?: string) {
   findLore('light');
+  if (lamp) {
+    findLore(lamp);
+    return toast(`lore.${lamp}.title`);
+  }
   if (atPond && state.quest === 'REFLECTION') {
     store.set({ puzzle: { ...state.puzzle, lightUsed: true } });
     toast('puzzle.lightRevealed');

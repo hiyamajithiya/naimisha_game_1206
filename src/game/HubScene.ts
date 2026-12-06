@@ -1,57 +1,59 @@
 import * as Phaser from 'phaser';
-import { enterForest, shineLight, store } from '../state/store';
-import { Jugnu, Player } from './actors';
-import { paintBanyan, paintPortal, paintPortalGlow, paintTree, shadow } from './draw';
+import { enterForest, setAnchor, shineLight, store } from '../state/store';
+import { Companion, Player } from './actors';
 import { input } from './input';
-import { HUB, VIEW, rng } from './map';
+import { HUB, VIEW } from './map';
+import { Dusk, atmosphere, prop, sprite } from './sprites';
 
 export class HubScene extends Phaser.Scene {
   private player!: Player;
-  private jugnu!: Jugnu;
+  private jugnu!: Companion;
+  private dusk!: Dusk;
   private entered = false;
+  private t = 0;
 
   constructor() {
     super('hub');
   }
 
   create() {
-    const g = this.add.graphics().setDepth(-1000);
-    g.fillStyle(0x10291f).fillRect(0, 0, VIEW.w, VIEW.h);
-    const r = rng(3);
-    for (let i = 0; i < 60; i++) g.fillStyle(0xf5cf72, 0.25 + r() * 0.5).fillCircle(r() * VIEW.w, r() * 190, 0.8 + r() * 1.6);
-    g.fillStyle(0x2f6b4f).fillEllipse(VIEW.w / 2, 430, 1300, 420);
-    g.fillStyle(0x3f8a62, 0.5).fillEllipse(430, 420, 620, 150);
-    for (let x = 230; x <= 740; x += 15) g.fillStyle(0xc9a46b).fillCircle(x, 392 - Math.sin((x - 230) / 160) * 26, 22);
+    sprite(this, 'hubbg').setDepth(-1000);
+    for (const [x, y, v, s] of [[70, 310, 0, 0.44], [905, 500, 1, 0.5], [610, 262, 2, 0.34], [890, 268, 0, 0.36]] as const)
+      prop(this, `tree${v}`, x, y, 120 * s * 2).img.setScale(s);
+    prop(this, 'banyan', 350, 300, 230).img.setScale(0.5);
 
-    for (const [x, y, v] of [[70, 300, 0], [900, 470, 1], [600, 250, 1], [880, 250, 0]] as const) {
-      const t = this.add.graphics();
-      paintTree(t, v);
-      this.add.container(x, y, [shadow(this, 70), t]).setDepth(y);
-    }
-    const b = this.add.graphics();
-    paintBanyan(b);
-    this.add.container(360, 270, [shadow(this, 150), b]).setDepth(270);
+    const portal = prop(this, 'portal', HUB.portal.x, HUB.portal.y, 170);
+    portal.img.setScale(0.44);
+    portal.root.setDepth(HUB.portal.y - 12);
+    const swirl = sprite(this, 'swirl', 0, -82).setBlendMode(Phaser.BlendModes.ADD).setScale(0.36);
+    portal.root.add(swirl);
+    this.tweens.add({ targets: swirl, angle: 360, duration: 9000, repeat: -1 });
+    this.tweens.add({ targets: swirl, scale: 0.43, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
-    const arch = this.add.graphics(), glow = this.add.graphics().setPosition(0, -86);
-    paintPortal(arch);
-    paintPortalGlow(glow);
-    this.tweens.add({ targets: glow, angle: 360, duration: 9000, repeat: -1 });
-    this.tweens.add({ targets: glow, scale: 1.15, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    this.add.container(HUB.portal.x, HUB.portal.y, [shadow(this, 130), arch, glow]).setDepth(HUB.portal.y - 10);
-
-    this.player = new Player(this, HUB.spawn.x, HUB.spawn.y);
-    this.jugnu = new Jugnu(this, HUB.spawn.x + 60, HUB.spawn.y - 78);
-    this.add.rectangle(0, 0, VIEW.w, VIEW.h, 0x07151c, 0.3).setOrigin(0).setDepth(5000);
+    const { avatar, companion } = store.get();
+    this.player = new Player(this, HUB.spawn.x, HUB.spawn.y, avatar);
+    this.jugnu = new Companion(this, HUB.spawn.x + 60, HUB.spawn.y, companion);
+    this.dusk = new Dusk(this, 0.5);
+    atmosphere(this, VIEW.w, VIEW.h);
   }
 
   update(_: number, delta: number) {
     const dt = Math.min(delta, 50) / 1000;
+    this.t += dt;
     const s = store.get();
     const paused = !!s.dialogue || !!s.loreOpen;
     const p = this.player.root;
     if (paused) this.player.animate(dt, false);
-    else this.player.move(dt, (x, y) => x < 24 || x > VIEW.w - 24 || y < 235 || y > VIEW.h - 14);
+    else this.player.move(dt, (x, y) => x < 24 || x > VIEW.w - 24 || y < 270 || y > VIEW.h - 14);
     this.jugnu.follow(dt, p.x, p.y, HUB.portal.x >= p.x ? 1 : -1, false);
+
+    if (s.dialogue) setAnchor(this.jugnu.head.x / VIEW.w, this.jugnu.head.y / VIEW.h);
+
+    this.dusk.begin();
+    this.dusk.light(this.jugnu.light.x, this.jugnu.light.y, this.jugnu.lightRadius);
+    this.dusk.light(p.x, p.y - 40, 120, 0.5);
+    this.dusk.light(HUB.portal.x, HUB.portal.y - 80, 190 + Math.sin(this.t * 2) * 12, 0.9);
+    this.dusk.light(170, 86, 150, 0.7);
 
     input.interactPressed = false;
     if (input.lightPressed) {

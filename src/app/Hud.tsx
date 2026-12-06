@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { LORE_IDS } from '../content/dialogues';
 import { useT } from '../content/i18n';
+import { isMuted, setMuted } from '../game/audio';
 import { input } from '../game/input';
 import { hint, openLore, restart, useStore } from '../state/store';
-import { GearIcon, LampIcon } from './art';
+import { GearIcon, LampIcon, SoundIcon } from './art';
 import { LangSwitch } from './LangSwitch';
 
 export function Hud() {
@@ -11,6 +13,7 @@ export function Hud() {
   const s = useStore((st) => st);
   const [menu, setMenu] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  const [mute, setMute] = useState(isMuted);
   const busy = !!s.dialogue || s.puzzle.open || !!s.loreOpen;
   const objective = s.screen === 'hub' ? 'obj.hub' : s.quest === 'COMPLETE' ? 'obj.complete' : `obj.${s.quest.toLowerCase()}`;
   const closeMenu = () => {
@@ -36,6 +39,20 @@ export function Hud() {
             </motion.button>
           )}
         </AnimatePresence>
+        <span className="lamp-count" title={t('ui.lore')}>
+          <LampIcon /> {s.loreFound.length}/{LORE_IDS.length}
+        </span>
+        <button
+          className="btn icon"
+          aria-label={t('ui.sound')}
+          aria-pressed={!mute}
+          onClick={() => {
+            setMuted(!mute);
+            setMute(!mute);
+          }}
+        >
+          <SoundIcon off={mute} />
+        </button>
         <button className="btn icon" aria-label={t('ui.settings')} aria-expanded={menu} onClick={() => (menu ? closeMenu() : setMenu(true))}>
           <GearIcon />
         </button>

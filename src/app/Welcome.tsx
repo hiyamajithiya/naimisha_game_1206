@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { useT } from '../content/i18n';
-import { startGame } from '../state/store';
+import { store } from '../state/store';
 import { LangSwitch } from './LangSwitch';
 
 export function Welcome() {
@@ -17,7 +17,7 @@ export function Welcome() {
         </h1>
         <p className="tagline">{t('ui.tagline')}</p>
         <p className="blurb">{t('lore.naimisha.body')}</p>
-        <button className="btn big" onClick={startGame} autoFocus>
+        <button className="btn big" onClick={() => store.set({ screen: 'setup' })} autoFocus>
           {t('ui.start')}
         </button>
         <p className="label">{t('ui.adaptedLabel')}</p>

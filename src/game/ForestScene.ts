@@ -1,25 +1,32 @@
 import * as Phaser from 'phaser';
 import { REFLECTION_CONFIG } from './puzzles/reflection';
-import { openPuzzle, selectStone, shineLight, startDialogue, store } from '../state/store';
-import { Jugnu, Player } from './actors';
-import * as draw from './draw';
+import { DIALOGUES } from '../content/dialogues';
+import { openPuzzle, selectStone, setAnchor, shineLight, startDialogue, store } from '../state/store';
+import { Companion, Player } from './actors';
+import { voice } from './audio';
 import { input } from './input';
 import {
-  BANYAN, DEER, GATHERING, INTERACT_RADIUS, MONKEY, OBSTACLES, PATHS, POND, POND_EDGE, RABBIT_AT_WELL,
-  SPAWN, STONES_X, STONE_Y, VIEW, WELL, WORLD, inPond, rng,
+  BANYAN, BIG_TREE, DEER, GATHERING, INTERACT_RADIUS, LAMPS, LAMP_RADIUS, LION, MONKEY, OBSTACLES, POND, POND_EDGE,
+  RABBIT_AT_WELL, SPAWN, STONES_X, STONE_Y, VIEW, WELL, WORLD, inPond,
 } from './map';
+import { Dusk, atmosphere, prop, sprite } from './sprites';
 
 type Target = { x: number; y: number; r: number; act: () => void; mark: boolean; markY: number };
 
 export class ForestScene extends Phaser.Scene {
   private player!: Player;
-  private jugnu!: Jugnu;
+  private jugnu!: Companion;
+  private dusk!: Dusk;
   private rabbit!: Phaser.GameObjects.Container;
-  private marker!: Phaser.GameObjects.Graphics;
-  private reflection!: Phaser.GameObjects.Graphics;
-  private lotus!: Phaser.GameObjects.Graphics;
+  private marker!: Phaser.GameObjects.Image;
+  private reflection!: Phaser.GameObjects.Image;
+  private lotus!: Phaser.GameObjects.Image;
   private ring!: Phaser.GameObjects.Graphics;
+  private flames: Phaser.GameObjects.Image[] = [];
+  private trees: { x: number; y: number; img: Phaser.GameObjects.Image }[] = [];
   private wasOpen = false;
+  private cheered = false;
+  private roared = false;
   private saved = { x: 0, y: 0 };
   private t = 0;
 
@@ -28,86 +35,78 @@ export class ForestScene extends Phaser.Scene {
   }
 
   create() {
-    this.bakeGround();
+    sprite(this, 'ground').setDepth(-1000);
 
     for (const [i, o] of OBSTACLES.entries()) {
-      const g = this.add.graphics();
-      if (o.kind === 'tree') draw.paintTree(g, i);
-      else draw.paintRock(g);
-      this.add.container(o.x, o.y, [draw.shadow(this, o.kind === 'tree' ? 70 : 56), g]).setDepth(o.y);
+      if (o.kind === 'rock') {
+        prop(this, 'rock', o.x, o.y, 70);
+        continue;
+      }
+      const scale = 0.36 + (i % 4) * 0.035;
+      const { img } = prop(this, `tree${i % 3}`, o.x, o.y, 250 * scale);
+      this.trees.push({ x: o.x, y: o.y, img: img.setScale(scale) });
     }
-    const banyan = this.add.graphics(), well = this.add.graphics();
-    draw.paintBanyan(banyan);
-    draw.paintWell(well);
-    this.add.container(BANYAN.x, BANYAN.y, [draw.shadow(this, 170), banyan]).setDepth(BANYAN.y);
-    this.add.container(WELL.x, WELL.y, [draw.shadow(this, 110), well]).setDepth(WELL.y);
+    prop(this, 'banyan', BANYAN.x, BANYAN.y, 250).img.setScale(0.56);
+    prop(this, 'well', WELL.x, WELL.y, 130).img.setScale(0.6);
+    // Monkey's big tree: the landmark the hint talks about
+    const big = prop(this, 'tree1', BIG_TREE.x, BIG_TREE.y, 190);
+    big.root.setDepth(BIG_TREE.y - 40);
+    this.trees.push({ x: BIG_TREE.x, y: BIG_TREE.y, img: big.img.setScale(0.72) });
+    // The lion's den: he sits on his rocks and watches. He cannot be reached or touched.
+    for (const [dx, dy] of [[-96, 14], [92, 20], [-40, 44], [44, 48]]) prop(this, 'rock', LION.x + dx, LION.y + dy, 80).img.setScale(0.62);
+    this.npc('lion', LION.x, LION.y, 130, 0.62);
+    for (const l of LAMPS) {
+      prop(this, 'diya', l.x, l.y, 40);
+      const f = sprite(this, 'flame', l.x, l.y - 12).setDepth(l.y + 1).setVisible(false);
+      this.tweens.add({ targets: f, scaleY: 0.58, angle: 4, duration: 260, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      this.flames.push(f);
+    }
 
-    this.npc(DEER.x, DEER.y, draw.paintDeer, 56);
-    this.npc(MONKEY.x, MONKEY.y, draw.paintMonkey, 40);
-    this.rabbit = this.npc(GATHERING.x, GATHERING.y, draw.paintRabbit, 34);
+    this.npc('deer', DEER.x, DEER.y, 70);
+    this.npc('monkey', MONKEY.x, MONKEY.y, 50);
+    this.rabbit = this.npc('rabbit', GATHERING.x, GATHERING.y, 42);
 
     for (const [i, x] of STONES_X.entries()) {
-      const s = this.add.graphics().setPosition(x, STONE_Y).setDepth(2);
-      draw.paintStone(s);
+      sprite(this, 'stone', x, STONE_Y).setDepth(2);
       this.add.zone(x, STONE_Y - 20, 78, 110).setInteractive().on('pointerdown', () => selectStone(i));
     }
-    this.ring = this.add.graphics().lineStyle(4, 0xf5cf72).strokeEllipse(0, 0, 66, 36).setDepth(3).setVisible(false);
-    this.lotus = this.add.graphics().setPosition(STONES_X[REFLECTION_CONFIG.markStone], STONE_Y + 74).setDepth(4).setVisible(false);
-    draw.paintLotus(this.lotus);
-    this.reflection = this.add.graphics().setDepth(5).setAlpha(0.45).setVisible(false);
-    draw.paintPlayer(this.reflection);
-    this.reflection.scaleY = -1;
+    // moonlight glints drifting on the water
+    for (let i = 0; i < 9; i++) {
+      const g = sprite(this, 'dot', POND.x - 150 + i * 38, POND.y + 20 + ((i * 37) % 60)).setBlendMode(Phaser.BlendModes.ADD).setScale(1.6, 0.25).setAlpha(0).setDepth(1);
+      this.tweens.add({ targets: g, alpha: 0.7, x: g.x + 18, duration: 1500 + i * 210, yoyo: true, repeat: -1, delay: i * 260, ease: 'Sine.easeInOut' });
+    }
+    this.ring = this.add.graphics().lineStyle(4, 0xf5cf72).strokeEllipse(0, 0, 80, 36).setDepth(3).setVisible(false);
+    this.lotus = sprite(this, 'lotus', STONES_X[REFLECTION_CONFIG.markStone], STONE_Y + 78).setDepth(4).setVisible(false);
+    this.reflection = sprite(this, store.get().avatar === 'girl' ? 'girl' : 'player').setDepth(5).setAlpha(0.5).setTint(0xa8dfe6).setVisible(false);
+    this.marker = sprite(this, 'marker').setDepth(6600);
 
-    this.marker = this.add.graphics().setDepth(5500);
-    draw.paintDiamond(this.marker);
-
-    this.player = new Player(this, SPAWN.x, SPAWN.y);
-    this.jugnu = new Jugnu(this, SPAWN.x + 60, SPAWN.y - 78);
-    // Dusk tint over the world; Jugnu's additive glow sits above it, so the firefly really lights the way.
-    this.add.rectangle(0, 0, VIEW.w, VIEW.h, 0x07151c, 0.3).setOrigin(0).setScrollFactor(0).setDepth(5000);
+    const { avatar, companion } = store.get();
+    this.player = new Player(this, SPAWN.x, SPAWN.y, avatar);
+    this.jugnu = new Companion(this, SPAWN.x + 60, SPAWN.y, companion);
+    this.dusk = new Dusk(this, 0.66);
+    atmosphere(this, WORLD.w, WORLD.h);
 
     this.cameras.main.setBounds(0, 0, WORLD.w, WORLD.h).startFollow(this.player.root, true, 0.12, 0.12);
     // Smoke-test hook, only with ?debug in the URL: lets a browser script place the avatar.
-    if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { __player: this.player.root, __store: store });
+    if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { __player: this.player.root });
   }
 
-  private npc(x: number, y: number, paint: (g: Phaser.GameObjects.Graphics) => void, w: number) {
-    const g = this.add.graphics();
-    paint(g);
-    this.tweens.add({ targets: g, y: -3, duration: 900 + w * 6, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    return this.add.container(x, y, [draw.shadow(this, w), g]).setDepth(y);
-  }
-
-  /** Static ground is painted once into a texture so it costs one draw call per frame. */
-  private bakeGround() {
-    const g = this.make.graphics({}, false);
-    const r = rng(5);
-    g.fillStyle(0x2f6b4f).fillRect(0, 0, WORLD.w, WORLD.h);
-    for (let i = 0; i < 70; i++) g.fillStyle(0x3f8a62, 0.35).fillEllipse(r() * WORLD.w, r() * WORLD.h, 80 + r() * 160, 30 + r() * 50);
-    g.fillStyle(0x3f8a62, 0.8).fillEllipse(GATHERING.x, GATHERING.y - 40, 520, 300);
-    for (const [a, b] of PATHS) {
-      const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 12);
-      for (let i = 0; i <= n; i++)
-        g.fillStyle(0xc9a46b).fillCircle(a.x + ((b.x - a.x) * i) / n + (r() - 0.5) * 8, a.y + ((b.y - a.y) * i) / n + (r() - 0.5) * 8, 24);
-    }
-    for (let i = 0; i < 120; i++) g.fillStyle(r() < 0.5 ? 0xfff3d6 : 0xf5cf72, 0.7).fillCircle(r() * WORLD.w, r() * WORLD.h, 1.8);
-    for (let i = 0; i < 12; i++) g.fillStyle(0x245a41).fillEllipse(DEER.x - 90 + i * 9, DEER.y - 20 - (i % 3) * 8, 7, 44);
-    g.fillStyle(0xc9a46b).fillEllipse(POND.x, POND.y, POND.rx * 2 + 26, POND.ry * 2 + 22);
-    g.fillStyle(0x2e7c8c).fillEllipse(POND.x, POND.y, POND.rx * 2, POND.ry * 2);
-    g.fillStyle(0x3a93a3).fillEllipse(POND.x - 20, POND.y + 12, 290, 130);
-    g.lineStyle(2, 0x7fc4cf, 0.7);
-    g.beginPath().arc(POND.x + 90, POND.y + 30, 34, 3.5, 5.6).strokePath();
-    g.beginPath().arc(POND.x - 110, POND.y + 46, 26, 3.4, 5.4).strokePath();
-    g.generateTexture('ground', WORLD.w, WORLD.h);
-    g.destroy();
-    this.add.image(0, 0, 'ground').setOrigin(0).setDepth(-1000);
+  private npc(key: string, x: number, y: number, shadowW: number, scale = 0.5) {
+    const { root, img } = prop(this, key, x, y, shadowW);
+    img.setScale(scale);
+    // Tap an animal to hear its call.
+    img.setInteractive().on('pointerdown', () => voice(key));
+    // breathing idle: stretch from the feet
+    this.tweens.add({ targets: img, scaleY: scale * 1.04, duration: 1000 + shadowW * 8, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    return root;
   }
 
   private blocked = (x: number, y: number) => {
     if (x < 24 || x > WORLD.w - 24 || y < 70 || y > WORLD.h - 14) return true;
     if (inPond(x, y, 8)) return true;
     const hit = (cx: number, cy: number, r: number) => (x - cx) ** 2 + (y - cy) ** 2 < r * r;
-    if (hit(WELL.x, WELL.y - 12, 52) || hit(BANYAN.x, BANYAN.y - 6, 40)) return true;
+    if (hit(WELL.x, WELL.y - 12, 52) || hit(BANYAN.x, BANYAN.y - 6, 46) || hit(BIG_TREE.x, BIG_TREE.y - 6, 30)) return true;
+    if (hit(LION.x, LION.y + 10, 135)) return true;
     if (hit(DEER.x, DEER.y, 30) || hit(MONKEY.x, MONKEY.y, 26) || hit(this.rabbit.x, this.rabbit.y, 24)) return true;
     return OBSTACLES.some((o) => hit(o.x, o.y - 6, o.r + 10));
   };
@@ -133,11 +132,11 @@ export class ForestScene extends Phaser.Scene {
     if (pz.lightUsed && !this.lotus.visible) {
       this.lotus.setVisible(true).setAlpha(0);
       this.tweens.add({ targets: this.lotus, alpha: 1, duration: 600 });
-      this.tweens.add({ targets: this.lotus, scale: 1.12, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      this.tweens.add({ targets: this.lotus, scale: 0.58, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       this.jugnu.burst();
     }
-    if (pz.solved && !this.data.get('cheered')) {
-      this.data.set('cheered', true);
+    if (pz.solved && !this.cheered) {
+      this.cheered = true;
       this.jugnu.burst();
     }
 
@@ -152,9 +151,17 @@ export class ForestScene extends Phaser.Scene {
     else this.player.move(dt, this.blocked);
 
     // The reflection is the avatar flipped top-to-bottom, directly below it. It moves because the player moves.
-    this.reflection.setVisible(pz.open).setPosition(p.x + Math.sin(this.t * 3) * 1.5, STONE_Y + 8);
-    this.reflection.scaleX = this.player.dir;
+    this.reflection
+      .setVisible(pz.open)
+      .setPosition(p.x + Math.sin(this.t * 3) * 1.5, STONE_Y + 10)
+      .setScale(0.5 * this.player.dir, -0.5 * (1 + Math.sin(this.t * 4) * 0.02));
     this.ring.setVisible(pz.open);
+
+    // A canopy between the camera and the avatar fades so the player is never hidden.
+    for (const tr of this.trees) {
+      const hides = tr.y > p.y && tr.y - p.y < 230 && Math.abs(tr.x - p.x) < 80;
+      tr.img.alpha += ((hides ? 0.35 : 1) - tr.img.alpha) * Math.min(1, dt * 8);
+    }
 
     const atWell = q === 'PLAN' || q === 'RESOLUTION' || q === 'COMPLETE';
     const rp = atWell ? RABBIT_AT_WELL : GATHERING;
@@ -166,13 +173,21 @@ export class ForestScene extends Phaser.Scene {
       startDialogue('pondIntro');
     }
 
+    // First time the player comes close to the den, the lion roars and the ground trembles.
+    if (!this.roared && Math.hypot(p.x - LION.x, p.y - LION.y) < 300) {
+      this.roared = true;
+      voice('lion');
+      cam.shake(450, 0.006);
+    }
+
+    const seen = (a: { x: number; y: number }) => Math.hypot(p.x - a.x, p.y - a.y) < 330;
     const targets: Target[] = [];
     const R = INTERACT_RADIUS;
-    if (atWell) targets.push({ ...rp, r: R, act: () => startDialogue('well'), mark: q === 'PLAN', markY: 80 });
-    else targets.push({ ...rp, r: R, act: () => startDialogue('rabbit1'), mark: q === 'ARRIVAL', markY: 80 });
+    if (atWell) targets.push({ ...rp, r: R, act: () => startDialogue('well'), mark: q === 'PLAN', markY: 66 });
+    else targets.push({ ...rp, r: R, act: () => startDialogue('rabbit1'), mark: q === 'ARRIVAL', markY: 66 });
     if (q !== 'ARRIVAL') {
-      targets.push({ ...DEER, r: R, act: () => startDialogue('deer'), mark: q === 'INVESTIGATE' && !s.talked.deer, markY: 96 });
-      targets.push({ ...MONKEY, r: R, act: () => startDialogue('monkey'), mark: q === 'INVESTIGATE' && !s.talked.monkey, markY: 76 });
+      targets.push({ ...DEER, r: R, act: () => startDialogue('deer'), mark: q === 'INVESTIGATE' && !s.talked.deer && seen(DEER), markY: 78 });
+      targets.push({ ...MONKEY, r: R, act: () => startDialogue('monkey'), mark: q === 'INVESTIGATE' && !s.talked.monkey && seen(MONKEY), markY: 64 });
     }
     if (q === 'REFLECTION' && !pz.solved)
       targets.push({ x: POND.x, y: POND.y, r: POND.zone, act: openPuzzle, mark: true, markY: POND.y - POND_EDGE.y + 30 });
@@ -192,12 +207,30 @@ export class ForestScene extends Phaser.Scene {
     if (input.lightPressed) {
       input.lightPressed = false;
       if (!paused) {
-        shineLight(inZone);
+        const lamp = LAMPS.find((l) => !s.loreFound.includes(l.id) && Math.hypot(p.x - l.x, p.y - l.y) < LAMP_RADIUS);
+        shineLight(inZone, lamp?.id);
         this.jugnu.burst();
       }
+    }
+    LAMPS.forEach((l, i) => this.flames[i].setVisible(s.loreFound.includes(l.id)));
+
+    if (s.dialogue) {
+      const who = DIALOGUES[s.dialogue.id].speaker;
+      const at = who === 'jugnu' ? { x: this.jugnu.head.x, y: this.jugnu.head.y + 64 } : who === 'deer' ? DEER : who === 'monkey' ? MONKEY : this.rabbit;
+      setAnchor((at.x - cam.scrollX) / VIEW.w, (at.y - 64 - cam.scrollY) / VIEW.h);
     }
 
     const side = goal && !pz.open ? (goal.x >= p.x ? 1 : -1) : 1;
     this.jugnu.follow(dt, p.x, p.y, side, q === 'REFLECTION' && inZone);
+
+    // Lighting pass: Jugnu is the main light; the goal and the revealed lotus glow faintly.
+    this.dusk.begin();
+    this.dusk.light(this.jugnu.light.x, this.jugnu.light.y, this.jugnu.lightRadius);
+    this.dusk.light(p.x, p.y - 40, 125, 0.55);
+    if (goal && !pz.open) this.dusk.light(goal.x, goal.y - 30, 120, 0.5);
+    if (pz.open) this.dusk.light(POND.x, POND.y - 40, 330, pz.lightUsed ? 0.75 : 0.3);
+    if (this.lotus.visible) this.dusk.light(this.lotus.x, this.lotus.y, 110, 0.8);
+    this.dusk.light(LION.x, LION.y - 40, 190, 0.6);
+    for (const l of LAMPS) if (s.loreFound.includes(l.id)) this.dusk.light(l.x, l.y - 10, 150 + Math.sin(this.t * 9 + l.x) * 6, 0.85);
   }
 }

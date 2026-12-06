@@ -2,16 +2,16 @@ import type { DialogueId } from '../state/types';
 
 type Speaker = 'jugnu' | 'rabbit' | 'deer' | 'monkey';
 
-/** Text keys are dlg.<id>.<n>. `lore` is the Story Lamp card unlocked when the dialogue ends. */
+/** Text keys are dlg.<id>.<n>. `lore` is the Story Lamp card unlocked when the dialogue ends; the other cards are hidden lamps in the forest. */
 export const DIALOGUES: Record<DialogueId, { speaker: Speaker; lines: number; lore?: string }> = {
   hubIntro: { speaker: 'jugnu', lines: 3, lore: 'naimisha' },
-  arrival: { speaker: 'jugnu', lines: 2, lore: 'panchatantra' },
-  rabbit1: { speaker: 'rabbit', lines: 4, lore: 'hare' },
+  arrival: { speaker: 'jugnu', lines: 2 },
+  rabbit1: { speaker: 'rabbit', lines: 4 },
   deer: { speaker: 'deer', lines: 2, lore: 'deer' },
   monkey: { speaker: 'monkey', lines: 3, lore: 'monkey' },
-  pondIntro: { speaker: 'jugnu', lines: 2, lore: 'pond' },
+  pondIntro: { speaker: 'jugnu', lines: 2 },
   pondDone: { speaker: 'rabbit', lines: 3, lore: 'lotus' },
-  well: { speaker: 'rabbit', lines: 2, lore: 'banyan' },
+  well: { speaker: 'rabbit', lines: 2 },
 };
 
 export const LORE_IDS = ['naimisha', 'light', 'panchatantra', 'hare', 'deer', 'monkey', 'pond', 'lotus', 'banyan'] as const;

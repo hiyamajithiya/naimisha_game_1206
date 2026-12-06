@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useT } from '../content/i18n';
+import { useNarration } from '../game/audio';
 import { closeLore, useStore } from '../state/store';
 import { LampIcon } from './art';
 
@@ -7,6 +8,7 @@ import { LampIcon } from './art';
 export function LoreCard() {
   const t = useT();
   const id = useStore((s) => s.loreOpen);
+  useNarration(id ? `${t(`lore.${id}.title`)}. ${t(`lore.${id}.body`)}` : '');
   return (
     <AnimatePresence>
       {id && (

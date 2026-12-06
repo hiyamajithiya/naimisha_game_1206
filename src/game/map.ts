@@ -1,28 +1,43 @@
 export const VIEW = { w: 960, h: 540 };
-export const WORLD = { w: 1600, h: 1000 };
+export const WORLD = { w: 2400, h: 1500 };
 
-export const SPAWN = { x: 180, y: 820 };
-export const GATHERING = { x: 700, y: 600 };
-export const DEER = { x: 560, y: 480 };
-export const MONKEY = { x: 860, y: 470 };
-export const POND = { x: 1200, y: 780, rx: 210, ry: 110, zone: 260 };
-export const POND_EDGE = { x: 1200, y: 640 };
-export const STONES_X = [1040, 1120, 1200, 1280, 1360];
-export const STONE_Y = 690;
-export const WELL = { x: 1380, y: 260 };
-export const BANYAN = { x: 1470, y: 215 };
-export const RABBIT_AT_WELL = { x: 1290, y: 300 };
+export const SPAWN = { x: 200, y: 1300 };
+export const GATHERING = { x: 900, y: 960 };
+export const DEER = { x: 430, y: 470 };
+export const MONKEY = { x: 1560, y: 430 };
+export const BIG_TREE = { x: 1575, y: 395 };
+export const LION = { x: 1160, y: 250 };
+export const POND = { x: 1850, y: 1170, rx: 210, ry: 110, zone: 260 };
+export const POND_EDGE = { x: 1850, y: 1030 };
+export const STONES_X = [-160, -80, 0, 80, 160].map((d) => POND.x + d);
+export const STONE_Y = POND.y - 90;
+export const WELL = { x: 2110, y: 340 };
+export const BANYAN = { x: 2205, y: 325 };
+export const RABBIT_AT_WELL = { x: 2020, y: 380 };
 export const INTERACT_RADIUS = 90;
+/** Unlit clay lamps hidden off the paths. Jugnu's Light wakes them; each one holds a Story Lamp card. */
+export const LAMPS = [
+  { id: 'panchatantra', x: 560, y: 1390 },
+  { id: 'hare', x: 1240, y: 700 },
+  { id: 'pond', x: 2210, y: 1300 },
+  { id: 'banyan', x: 2320, y: 430 },
+];
+export const LAMP_RADIUS = 200;
 
 export const HUB = { spawn: { x: 200, y: 380 }, portal: { x: 760, y: 345 } };
 
-export const PATHS: [{ x: number; y: number }, { x: number; y: number }][] = [
+type P = { x: number; y: number };
+const toward = (a: P, b: P, u: number): P => ({ x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u });
+export const PATHS: [P, P][] = [
   [SPAWN, GATHERING],
-  [GATHERING, DEER],
-  [GATHERING, MONKEY],
   [GATHERING, POND_EDGE],
   [POND_EDGE, RABBIT_AT_WELL],
   [RABBIT_AT_WELL, WELL],
+];
+/** Faint trail stubs: they point toward Deer and Monkey but stop early, so the player has to search. */
+export const TRAILS: [P, P][] = [
+  [GATHERING, toward(GATHERING, DEER, 0.34)],
+  [GATHERING, toward(GATHERING, MONKEY, 0.34)],
 ];
 
 /** Small deterministic PRNG so the forest looks the same on every run. */
@@ -49,15 +64,18 @@ export interface Obstacle { x: number; y: number; kind: 'tree' | 'rock'; r: numb
 /** Trees and rocks, kept clear of landmarks, the pond and the straight paths between quest steps. */
 export const OBSTACLES: Obstacle[] = (() => {
   const r = rng(11);
-  const keepClear = [SPAWN, GATHERING, DEER, MONKEY, POND_EDGE, WELL, BANYAN, RABBIT_AT_WELL];
+  const keepClear = [SPAWN, GATHERING, DEER, MONKEY, BIG_TREE, LION, POND_EDGE, WELL, BANYAN, RABBIT_AT_WELL, ...LAMPS];
   const out: Obstacle[] = [];
-  for (let guard = 0; out.length < 34 && guard < 4000; guard++) {
+  for (let guard = 0; out.length < 70 && guard < 9000; guard++) {
     const x = 50 + r() * (WORLD.w - 100), y = 130 + r() * (WORLD.h - 170);
     const kind = r() < 0.75 ? 'tree' : 'rock';
     if (keepClear.some((l) => Math.hypot(x - l.x, y - l.y) < 140)) continue;
-    if (PATHS.some(([a, b]) => distToSeg(x, y, a, b) < 95)) continue;
+    if ([...PATHS, ...TRAILS].some(([a, b]) => distToSeg(x, y, a, b) < 95)) continue;
     if (inPond(x, y, 90)) continue;
-    if (out.some((o) => Math.hypot(x - o.x, y - o.y) < 95)) continue;
+    // tall canopies must not hide a landmark or the pond from the camera
+    if (keepClear.some((l) => Math.abs(x - l.x) < 120 && y > l.y && y - l.y < 260)) continue;
+    if (Math.abs(x - POND.x) < 320 && y > POND.y - 60) continue;
+    if (out.some((o) => Math.hypot(x - o.x, y - o.y) < 135)) continue;
     out.push({ x, y, kind, r: kind === 'tree' ? 20 : 24 });
   }
   return out;

@@ -15,5 +15,11 @@ export function t(key: string, locale: Locale): string {
 
 export function useT() {
   const locale = useStore((s) => s.locale);
-  return (key: string) => t(key, locale);
+  const companion = useStore((s) => s.companion);
+  // Game text names Jugnu; with another companion chosen, their name is swapped in.
+  return (key: string) => {
+    const text = t(key, locale);
+    if (companion === 'jugnu' || /^(name|intro|lore)\./.test(key)) return text;
+    return text.split(TABLES[locale]['name.jugnu']).join(TABLES[locale][`name.${companion}`]);
+  };
 }

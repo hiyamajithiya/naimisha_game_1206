@@ -14,6 +14,13 @@ export const GearIcon = () => (
   </svg>
 );
 
+export const SoundIcon = ({ off }: { off: boolean }) => (
+  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="#1E2A26" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="#1E2A26" />
+    <path d={off ? 'M16 9.5l5 5M21 9.5l-5 5' : 'M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11'} />
+  </svg>
+);
+
 const lotus = (cx: number, cy: number, s: number) =>
   [-64, -32, 0, 32, 64].map((a) => (
     <ellipse key={a} cx={cx} cy={cy - 9 * s} rx={4.5 * s} ry={11 * s} transform={`rotate(${a} ${cx} ${cy})`} fill="#FFF3D6" stroke="#8a3f1c" strokeWidth="1.2" />
@@ -36,33 +43,5 @@ export const WellArt = () => (
     <ellipse cx="48" cy="52" rx="32" ry="11" fill="#B9BBB5" stroke="#1E2A26" strokeWidth="2" />
     <ellipse cx="48" cy="52" rx="23" ry="7" fill="#183B32" />
     <path d="M48 46l1.8 4 4.2 .4-3.2 2.8 1 4.2-3.8-2.3-3.8 2.3 1-4.2-3.2-2.8 4.2-.4z" fill="#F5CF72" />
-  </svg>
-);
-
-const STARS = [[30, 30], [90, 60], [150, 22], [210, 48], [262, 18], [300, 70], [420, 30], [455, 80], [60, 95], [180, 88]];
-
-/** Calm night scene for the resolution: well, banyan, moon and its reflection. No lion, no harm shown. */
-export const NightArt = () => (
-  <svg className="night" viewBox="0 0 480 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <rect width="480" height="200" fill="#0d2230" />
-    {STARS.map(([x, y]) => (
-      <circle key={`${x}-${y}`} cx={x} cy={y} r="1.5" fill="#FFF3D6" opacity=".8" />
-    ))}
-    <circle cx="350" cy="46" r="24" fill="#FFF3D6" />
-    <circle cx="350" cy="46" r="38" fill="#FFF3D6" opacity=".12" />
-    <path d="M0 150q240-30 480 0v50H0z" fill="#10291f" />
-    <g fill="#081a14">
-      <rect x="78" y="70" width="34" height="90" rx="10" />
-      <circle cx="50" cy="62" r="40" />
-      <circle cx="140" cy="62" r="40" />
-      <circle cx="95" cy="40" r="46" />
-      <path d="M40 96v44M56 100v36M132 100v38M150 96v42" stroke="#081a14" strokeWidth="3" />
-    </g>
-    <path d="M250 132v30c0 12 80 12 80 0v-30z" fill="#6f716d" />
-    <ellipse cx="290" cy="132" rx="40" ry="12" fill="#B9BBB5" />
-    <ellipse cx="290" cy="132" rx="30" ry="8" fill="#0b1d2a" />
-    <circle cx="290" cy="132" r="5" fill="#FFF3D6" opacity=".9" />
-    <path d="M246 100h88l-12-18h-64z" fill="#3a2a1a" />
-    <path d="M258 100v32M322 100v32" stroke="#3a2a1a" strokeWidth="5" />
   </svg>
 );

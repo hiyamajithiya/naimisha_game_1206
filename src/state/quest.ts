@@ -5,6 +5,9 @@ export function initialState(locale: Locale = 'en'): GameState {
   return {
     locale,
     screen: 'welcome',
+    avatar: 'boy',
+    companion: 'jugnu',
+    playerName: '',
     quest: 'ARRIVAL',
     talked: { rabbit: false, deer: false, monkey: false },
     puzzle: { open: false, lightUsed: false, selectedStone: REFLECTION_CONFIG.startStone, solved: false, attempts: 0, hints: 0 },
@@ -15,6 +18,7 @@ export function initialState(locale: Locale = 'en'): GameState {
     arrivalSeen: false,
     pondIntroSeen: false,
     canInteract: false,
+    anchor: { x: 0.5, y: 0.6 },
     loreNew: null,
     loreOpen: null,
     loreFound: [],
@@ -29,6 +33,9 @@ export function advance(s: GameState, e: QuestEvent): GameState {
       return {
         ...initialState(s.locale),
         screen: 'hub',
+        avatar: s.avatar,
+        companion: s.companion,
+        playerName: s.playerName,
         rewards: s.rewards,
         hubIntroSeen: s.hubIntroSeen,
         loreFound: s.loreFound,

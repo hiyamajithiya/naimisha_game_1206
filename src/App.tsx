@@ -8,6 +8,7 @@ import { LoreCard } from './app/LoreCard';
 import { PuzzleBar } from './app/PuzzleBar';
 import { ResolutionPanels } from './app/ResolutionPanels';
 import { Joystick } from './app/TouchControls';
+import { Setup } from './app/Setup';
 import { Welcome } from './app/Welcome';
 import { useT } from './content/i18n';
 import { attachKeyboard } from './game/input';
@@ -51,6 +52,7 @@ export default function App() {
         {inGame && <Hud />}
         {inGame && <Joystick />}
         {screen === 'welcome' && <Welcome />}
+        {screen === 'setup' && <Setup />}
         {screen === 'resolution' && <ResolutionPanels />}
         {screen === 'complete' && <CompleteScreen />}
         {inGame && <PuzzleBar />}
