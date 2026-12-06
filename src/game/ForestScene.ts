@@ -210,7 +210,7 @@ export class ForestScene extends Phaser.Scene {
     const rd = Math.hypot(rp.x - this.rabbit.x, rp.y - this.rabbit.y);
     const hopping = rd > 8 && !pz.open && !s.dialogue;
     if (hopping) {
-      const step = Math.min(rd, (follow ? Math.max(150, rd * 3) : 300) * dt);
+      const step = Math.min(rd, (follow ? Math.min(420, Math.max(150, rd * 3)) : 300) * dt);
       this.cast.rabbit.img.scaleX = 0.5 * (rp.x >= this.rabbit.x ? 1 : -1);
       this.rabbit.x += ((rp.x - this.rabbit.x) / rd) * step;
       this.rabbit.y += ((rp.y - this.rabbit.y) / rd) * step;
@@ -243,7 +243,7 @@ export class ForestScene extends Phaser.Scene {
     const targets: Target[] = [];
     const R = INTERACT_RADIUS;
     const rab = { x: this.rabbit.x, y: this.rabbit.y };
-    if (atWell) targets.push({ ...rab, r: R, act: () => startDialogue('well'), mark: q === 'PLAN', markY: 66 });
+    if (atWell) targets.push({ ...RABBIT_AT_WELL, r: R, act: () => startDialogue('well'), mark: q === 'PLAN', markY: 66 });
     else if (!follow) targets.push({ ...rab, r: R, act: () => startDialogue('rabbit1'), mark: q === 'ARRIVAL', markY: 66 });
     if (q !== 'ARRIVAL') {
       targets.push({ ...DEER, r: R, act: () => startDialogue('deer'), mark: q === 'INVESTIGATE' && !s.talked.deer && seen(DEER), markY: 78 });

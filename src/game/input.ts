@@ -39,7 +39,10 @@ function onKeyDown(e: KeyboardEvent) {
   if (s.loreOpen) {
     if (e.code === 'Escape') closeLore();
   } else if (s.dialogue) {
-    if (go) nextLine();
+    if (go) {
+      e.preventDefault(); // the same key press must not also click a button on the next screen
+      nextLine();
+    }
   } else if (s.puzzle.open) {
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') selectStone(s.puzzle.selectedStone - 1);
     else if (e.code === 'ArrowRight' || e.code === 'KeyD') selectStone(s.puzzle.selectedStone + 1);

@@ -4,3 +4,4 @@ dist
 *.log
 .archify
 .playwright-mcp
+.claude/worktrees

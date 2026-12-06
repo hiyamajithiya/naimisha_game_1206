@@ -235,6 +235,7 @@ setInterval(() => {
   } catch {
     return;
   }
+  if (sc !== 'forest') waterLevel = 0;
   if (!on) return;
   const r = Math.random();
   if (waterLevel > 0.5 && r < 0.25) sfx('frog');
