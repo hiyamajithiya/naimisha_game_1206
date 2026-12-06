@@ -1,0 +1,29 @@
+3D models in this folder
+========================
+All six files are by Quaternius (https://quaternius.com) and are released under
+Creative Commons Zero 1.0 (CC0 1.0, public domain dedication):
+https://creativecommons.org/publicdomain/zero/1.0/
+No attribution is required; it is given here for provenance.
+
+Downloaded 6 Dec 2026 as GLB from Poly Pizza (https://poly.pizza). Each model page
+names the creator as Quaternius and the licence as "CC0 1.0 / Public Domain (CC0)".
+Files are unmodified.
+
+file        title on page   model page                      file URL
+deer.glb    Deer            https://poly.pizza/m/T6Cs7tmMHJ https://static.poly.pizza/4b6c2a41-43c7-404c-ae37-e8c4645ff93b.glb
+horse.glb   White Horse     https://poly.pizza/m/bEdE4rmZy9 https://static.poly.pizza/3edc2bd9-3378-4b43-a50d-d5e1f858562b.glb
+bunny.glb   Bunny           https://poly.pizza/m/irZjWFARyl https://static.poly.pizza/084b5ebe-c3eb-4e64-9b17-06e2d1e3da5d.glb
+tree2.glb   Tree            https://poly.pizza/m/2paAm1ja4w https://static.poly.pizza/18bfa206-01b3-4368-a391-513f21078bb1.glb
+rock.glb    Rock            https://poly.pizza/m/RtLRqYjfMs https://static.poly.pizza/87d3dfd2-de47-4b03-b9f1-4c84c2a605b0.glb
+well.glb    Well            https://poly.pizza/m/QlqncKYxXb https://static.poly.pizza/0e044203-f62e-4dad-ad3e-c3cb6cb393ac.glb
+
+Deer and White Horse match the Quaternius "Ultimate Animated Animal Pack"
+(https://quaternius.com/packs/ultimateanimatedanimals.html, page states "License CC0").
+The original pack names of the Bunny, Tree, Rock and Well were not confirmed; the CC0
+licence for each is taken from its own Poly Pizza model page listed above.
+The official pack download (Google Drive) returned "Quota exceeded" on the day, so the
+per-model Poly Pizza copies were used instead.
+
+Everything else in the 3D forest (child avatar, Jugnu, monkey, lion, elephant, unicorn
+horn, banyan, pond, stones, lotus, lamps) is original low-poly geometry built in code:
+src/game3d/models.tsx and src/game3d/Forest3D.tsx.
