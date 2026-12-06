@@ -265,3 +265,16 @@ details[open] summary::before { content: '–'; }
   font-weight: 700; font-size: clamp(28px, 6.5vw, 64px); letter-spacing: 0.06em; color: var(--gold);
   text-shadow: 0 0 28px rgba(245, 207, 114, 0.75), 0 4px 0 rgba(0, 0, 0, 0.55);
 }
+
+/* Brand logo on the welcome screen: sized to the stage so the whole page fits a phone in landscape */
+.welcome .nl-emblem { width: clamp(96px, 34vh, 230px); }
+.welcome .nl-wordmark { font-size: clamp(34px, 11vmin, 76px); line-height: 1.25; }
+.welcome .nl-tagline { margin: 2px 0 14px; font-size: clamp(14px, 3vmin, 20px); }
+.welcome .nl-root { margin-bottom: 4px; }
+.welcome-inner .blurb { margin-bottom: 18px; }
+@media (max-height: 480px) {
+  .welcome-inner .blurb { display: none; }
+  .welcome .nl-emblem { width: 80px; }
+  .welcome-inner .btn.big { margin-bottom: 10px; }
+  .welcome-inner .label { margin-top: 8px; }
+}
