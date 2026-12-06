@@ -11,7 +11,12 @@ export type Ctl = { anim: 'Idle' | 'Walk' | 'Run' };
 const H = { deer: 4.3, horse: 4.85, bunny: 3.25, tree2: 2.44, rock: 0.55, well: 1.0 };
 const url = (n: keyof typeof H) => `${import.meta.env.BASE_URL}models/${n}.glb`;
 // Draco and meshopt are off: the files use neither, and this keeps drei from ever pointing at a decoder CDN.
-const useModel = (n: keyof typeof H) => useGLTF(url(n), false, false);
+function useModel(n: keyof typeof H) {
+  const gltf = useGLTF(url(n), false, false);
+  // The converted files carry a metallic sheen that turns near-black under moonlight; make them matte. Idempotent.
+  useMemo(() => Object.values(gltf.materials).forEach((m) => Object.assign(m, { metalness: 0, roughness: 0.9 })), [gltf]);
+  return gltf;
+}
 
 /** A rigged Quaternius animal with cross-faded Idle/Walk/Run clips. Faces +z. */
 export function Animal({ name, height, ctl }: { name: 'deer' | 'horse' | 'bunny'; height: number; ctl: Ctl }) {

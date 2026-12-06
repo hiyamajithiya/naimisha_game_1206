@@ -254,7 +254,7 @@ function Scene() {
     LAMPS.forEach((l, i) => {
       const lit = s.loreFound.includes(l.id);
       r[`flame${i}`]!.visible = lit;
-      (r[`lamp${i}`] as THREE.PointLight).intensity = lit ? 9 + Math.sin(t * 9 + l.x) : 0;
+      (r[`lamp${i}`] as THREE.PointLight).intensity = lit ? 16 + Math.sin(t * 9 + l.x) * 2 : 0;
     });
     r.lotus!.visible = pz.lightUsed;
     r.lotus!.scale.setScalar(1 + Math.sin(t * 3.5) * 0.12);
@@ -287,6 +287,7 @@ function Scene() {
     g.look.lerp(tmp.set(...focus), ck);
     camera.position.lerp(tmp.set(g.look.x, g.look.y + 6.6 * zoom, g.look.z + 10 * zoom), ck);
     camera.lookAt(g.look);
+    camera.updateMatrixWorld(); // so the projection below uses this frame's view
     if (roaring) camera.position.x += (Math.random() - 0.5) * 0.16;
 
     // Speech bubble anchor: the speaker's head, projected to 0..1 of the view.
@@ -313,8 +314,8 @@ function Scene() {
     <>
       <color attach="background" args={['#0a2029']} />
       <fog attach="fog" args={['#0a2029', 13, 44]} />
-      <hemisphereLight args={['#6f8fc0', '#12301f', 0.75]} />
-      <directionalLight color="#a9c4ff" intensity={1.3} position={[-12, 22, 8]} />
+      <hemisphereLight args={['#7f9fd0', '#1d4a38', 1]} />
+      <directionalLight color="#a9c4ff" intensity={1.7} position={[-12, 22, 8]} />
 
       <mesh rotation-x={-Math.PI / 2} position={at({ x: WORLD.w / 2, y: WORLD.h / 2 })}>
         <planeGeometry args={[320, 320]} />
@@ -344,7 +345,7 @@ function Scene() {
       </mesh>
       <mesh rotation-x={-Math.PI / 2} position={at(POND, 0.03)} scale={[POND.rx * S, POND.ry * S, 1]}>
         <circleGeometry args={[1, 40]} />
-        <meshStandardMaterial color="#1d5f7a" emissive="#0b3350" emissiveIntensity={0.6} roughness={0.2} metalness={0.3} />
+        <meshStandardMaterial color="#1d5f7a" emissive="#0b3350" emissiveIntensity={0.6} roughness={0.75} />
       </mesh>
       {STONES_X.map((x, i) => (
         <Part key={x} g="cyl" a={[0.55, 0.62, 0.14, 10]} c="#8b8f8a" position={[x * S, 0.07, STONE_Y * S]} onPointerDown={() => selectStone(i)} />
@@ -354,10 +355,12 @@ function Scene() {
         <meshBasicMaterial color="#f5cf72" />
       </mesh>
       <group ref={ref('lotus')} position={[markX, 0.08, lotusZ]} visible={false}>
+        <group scale={1.9}>
         {[0, 1, 2, 3, 4].map((i) => (
           <Part key={i} g="sphere" a={[0.2, 8, 6]} c="#ffe08a" e="#ffc04a" position={[Math.sin(i * 1.257) * 0.22, 0, Math.cos(i * 1.257) * 0.22]} scale={[0.6, 0.15, 1]} rotation-y={i * 1.257} />
         ))}
         <Part g="sphere" a={[0.1, 8, 6]} c="#fff3c4" e="#ffd27a" scale={[1, 0.4, 1]} />
+        </group>
       </group>
       <pointLight ref={ref('pondLight')} color="#bfe6ff" intensity={0} distance={14} position={at(POND, 3)} />
       <group ref={ref('reflection')} rotation-x={Math.PI / 2} visible={false}>
@@ -368,7 +371,7 @@ function Scene() {
 
       {/* Story lamps: unlit clay diyas until the Light wakes them */}
       {LAMPS.map((l, i) => (
-        <group key={l.id} position={at(l)}>
+        <group key={l.id} position={at(l)} scale={1.8}>
           <Part g="cyl" a={[0.2, 0.1, 0.12, 10]} c="#a8552f" position-y={0.06} />
           <Part ref={ref(`flame${i}`)} g="cone" a={[0.07, 0.24, 8]} c="#ffd27a" e="#ffb347" position-y={0.26} visible={false} />
           <pointLight ref={ref(`lamp${i}`)} color="#ffb347" intensity={0} distance={9} position-y={0.6} />

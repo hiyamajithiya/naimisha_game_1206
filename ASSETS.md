@@ -45,3 +45,17 @@ The lion appears only as text in dialogue and panels today. If time allows after
 
 ## UI look
 Cream rounded panels with deep-forest text for dialogue and puzzle bars; gold primary buttons with dark text; minimum 16 px body text, 20 px for dialogue; buttons at least 48 px tall on touch devices.
+
+## 3D forest models (opt-in `?3d` mode, branch `3d-forest`)
+Third-party models, all by Quaternius, licence CC0 1.0 (public domain), GLB, stored in `public/models/`, unmodified. Downloaded 6 Dec 2026 from Poly Pizza; each model page names Quaternius as creator and CC0 1.0 as the licence. Full URLs are in `public/models/LICENCE.txt`. The official Quaternius pack download (Google Drive) returned "Quota exceeded" that day, so per-model copies were used.
+
+| File | Used for | Model page | Pack |
+|---|---|---|---|
+| `deer.glb` | Deer (rigged, Idle) | https://poly.pizza/m/T6Cs7tmMHJ | Ultimate Animated Animal Pack (pack page states CC0) |
+| `horse.glb` | Pony and unicorn companions (rigged, Idle/Walk) | https://poly.pizza/m/bEdE4rmZy9 | Ultimate Animated Animal Pack |
+| `bunny.glb` | Rabbit (rigged, Idle/Run) | https://poly.pizza/m/irZjWFARyl | pack name not confirmed |
+| `tree2.glb` | Forest trees | https://poly.pizza/m/2paAm1ja4w | pack name not confirmed |
+| `rock.glb` | Rocks, lion's den | https://poly.pizza/m/RtLRqYjfMs | pack name not confirmed |
+| `well.glb` | The well | https://poly.pizza/m/QlqncKYxXb | pack name not confirmed |
+
+Original low-poly geometry built in code (`src/game3d/models.tsx`, `src/game3d/Forest3D.tsx`), no external source: child avatar (boy/girl), Jugnu, monkey, lion, elephant, unicorn horn, banyan, pond, stepping stones, lotus mark, clay lamps, marker.
