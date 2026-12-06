@@ -6,3 +6,4 @@ dist-single
 .archify
 .playwright-mcp
 .claude/worktrees
+session-export

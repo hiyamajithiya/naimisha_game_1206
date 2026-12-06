@@ -8,9 +8,12 @@ export const LampIcon = () => (
 );
 
 export const GearIcon = () => (
-  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="#1E2A26" strokeWidth="2.2" strokeLinecap="round">
-    <circle cx="12" cy="12" r="3.4" />
-    <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" />
+  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="#1E2A26">
+    {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+      <rect key={a} x="10" y="1.2" width="4" height="6" rx="1.1" transform={`rotate(${a} 12 12)`} />
+    ))}
+    <circle cx="12" cy="12" r="7.2" />
+    <circle cx="12" cy="12" r="3" fill="#FFF3D6" />
   </svg>
 );
 

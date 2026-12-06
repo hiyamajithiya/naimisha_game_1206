@@ -13,7 +13,8 @@ export function createGame(parent: HTMLElement, which: 'hub' | 'forest') {
     banner: false,
     audio: { noAudio: true },
     input: { keyboard: false },
-    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+    // ENVELOP: the 16:9 view always covers the whole stage; on wider or taller screens its edges are cropped, never letterboxed.
+    scale: { mode: Phaser.Scale.ENVELOP, autoCenter: Phaser.Scale.CENTER_BOTH },
     scene: which === 'hub' ? HubScene : ForestScene,
   });
 }

@@ -11,7 +11,8 @@ export function FullscreenButton({ className = 'btn icon' }: { className?: strin
     return () => document.removeEventListener('fullscreenchange', sync);
   }, []);
   if (!document.fullscreenEnabled) return null;
-  const toggle = async () => {
+  const toggle = async (e: { currentTarget: HTMLElement }) => {
+    e.currentTarget.blur(); // or Enter / Space during play would toggle full screen again
     try {
       if (document.fullscreenElement) return await document.exitFullscreen();
       await document.documentElement.requestFullscreen();

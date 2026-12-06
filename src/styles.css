@@ -22,8 +22,8 @@ body {
 /* Fixed 16:9 stage; everything else is positioned inside it, so HUD and canvas always line up. */
 .stage {
   position: relative;
-  width: min(100vw, 177.78dvh);
-  height: min(100dvh, 56.25vw);
+  width: 100vw;
+  height: 100dvh;
   background: var(--forest);
   overflow: hidden;
   font-size: clamp(16px, 2.9vmin, 20px);
@@ -181,7 +181,7 @@ kbd {
 @keyframes drift { 50% { transform: translate(26px, -34px); opacity: 0.3; } }
 
 .resolution { background: #0d2230; padding: 0; align-items: end; }
-.night { position: absolute; inset: 0; width: 100%; height: 100%; }
+.night { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .story { position: relative; width: min(760px, 94%); margin-bottom: 16px; display: grid; gap: 10px; }
 .pips { display: flex; gap: 6px; }
 .pip { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); }

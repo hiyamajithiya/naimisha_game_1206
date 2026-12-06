@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { setAnchor } from '../state/store';
 import { DEER, GATHERING, PATHS, POND, TRAILS, VIEW, WORLD, rng } from './map';
 
 /**
@@ -938,6 +939,12 @@ export function sprite(scene: Phaser.Scene, key: string, x = 0, y = 0) {
   bake(scene, key);
   const s = SPECS[key];
   return scene.add.image(x, y, key).setOrigin(key === 'ground' || s.fy === 0 ? 0 : 0.5, s.fy / s.h).setScale(1 / (s.ss ?? SS));
+}
+
+/** Speech-bubble anchor: a point in the logical view (0..1) to a point on the stage (0..1). They differ when the view is cropped to fill the screen. */
+export function anchorOnStage(scene: Phaser.Scene, fx: number, fy: number) {
+  const d = scene.scale.displaySize, p = scene.scale.parentSize;
+  setAnchor(0.5 + ((fx - 0.5) * d.width) / (p.width || d.width), 0.5 + ((fy - 0.5) * d.height) / (p.height || d.height));
 }
 
 /** Phaser built-in glow (WebGL only; the Canvas renderer has no FX, so the object is left as painted). */

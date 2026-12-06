@@ -4,7 +4,7 @@ import { LORE_IDS } from '../content/dialogues';
 import { useT } from '../content/i18n';
 import { isMuted, setMuted } from '../game/audio';
 import { input } from '../game/input';
-import { hint, openLore, restart, useStore } from '../state/store';
+import { hint, openLore, restartAll, useStore } from '../state/store';
 import { GearIcon, LampIcon, SoundIcon } from './art';
 import { FullscreenButton } from './Fullscreen';
 import { LangSwitch } from './LangSwitch';
@@ -80,7 +80,7 @@ export function Hud() {
                   className="btn danger"
                   onClick={() => {
                     closeMenu();
-                    restart();
+                    restartAll();
                   }}
                 >
                   {t('ui.yes')}

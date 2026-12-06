@@ -80,6 +80,8 @@ export function enterForest() {
 }
 
 export const restart = () => store.dispatch({ type: 'RESTART' });
+/** Settings > Restart: back to the first page with the language choice; only the language is kept. */
+export const restartAll = () => store.set({ ...initialState(state.locale), runId: state.runId + 1 });
 export const returnHub = () => store.set({ screen: 'hub' });
 export function playAgain() {
   restart();

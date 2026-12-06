@@ -1,9 +1,9 @@
 import * as Phaser from 'phaser';
-import { enterForest, setAnchor, shineLight, store } from '../state/store';
+import { enterForest, shineLight, store } from '../state/store';
 import { Companion, Player } from './actors';
 import { input } from './input';
 import { HUB, VIEW } from './map';
-import { Dusk, atmosphere, glow, prop, sprite } from './sprites';
+import { Dusk, anchorOnStage, atmosphere, glow, prop, sprite } from './sprites';
 
 export class HubScene extends Phaser.Scene {
   private player!: Player;
@@ -47,7 +47,7 @@ export class HubScene extends Phaser.Scene {
     else this.player.move(dt, (x, y) => x < 24 || x > VIEW.w - 24 || y < 270 || y > VIEW.h - 14);
     this.jugnu.follow(dt, p.x, p.y, HUB.portal.x >= p.x ? 1 : -1, false);
 
-    if (s.dialogue) setAnchor(this.jugnu.head.x / VIEW.w, this.jugnu.head.y / VIEW.h);
+    if (s.dialogue) anchorOnStage(this, this.jugnu.head.x / VIEW.w, this.jugnu.head.y / VIEW.h);
 
     this.dusk.begin();
     this.dusk.light(this.jugnu.light.x, this.jugnu.light.y, this.jugnu.lightRadius);

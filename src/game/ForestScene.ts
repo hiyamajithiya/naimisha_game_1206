@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { REFLECTION_CONFIG } from './puzzles/reflection';
 import { DIALOGUES } from '../content/dialogues';
-import { openPuzzle, selectStone, setAnchor, shineLight, startDialogue, store } from '../state/store';
+import { openPuzzle, selectStone, shineLight, startDialogue, store } from '../state/store';
 import { Companion, Player } from './actors';
 import { setWater, voice } from './audio';
 import { input } from './input';
@@ -9,7 +9,7 @@ import {
   BANYAN, BIG_TREE, DEER, GATHERING, INTERACT_RADIUS, LAMPS, LAMP_RADIUS, LION, MONKEY, OBSTACLES, POND, POND_EDGE,
   RABBIT_AT_WELL, SPAWN, STONES_X, STONE_Y, VIEW, WELL, WORLD, inPond,
 } from './map';
-import { Dusk, atmosphere, glow, prop, sprite } from './sprites';
+import { Dusk, anchorOnStage, atmosphere, glow, prop, sprite } from './sprites';
 
 type Actor = { root: Phaser.GameObjects.Container; img: Phaser.GameObjects.Image; scale: number };
 type Target = { x: number; y: number; r: number; act: () => void; mark: boolean; markY: number };
@@ -308,7 +308,7 @@ export class ForestScene extends Phaser.Scene {
       const who = DIALOGUES[s.dialogue.id].speaker;
       const at = who === 'jugnu' ? { x: this.jugnu.head.x, y: this.jugnu.head.y + 64 } : who === 'deer' ? DEER : who === 'monkey' ? MONKEY : this.rabbit;
       // world to view, including the close-up zoom
-      setAnchor(0.5 + ((at.x - cam.midPoint.x) * cam.zoom) / VIEW.w, 0.5 + ((at.y - 64 - cam.midPoint.y) * cam.zoom) / VIEW.h);
+      anchorOnStage(this, 0.5 + ((at.x - cam.midPoint.x) * cam.zoom) / VIEW.w, 0.5 + ((at.y - 64 - cam.midPoint.y) * cam.zoom) / VIEW.h);
     }
 
     const side = goal && !pz.open ? (goal.x >= p.x ? 1 : -1) : 1;
