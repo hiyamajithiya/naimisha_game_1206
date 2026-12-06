@@ -278,3 +278,35 @@ details[open] summary::before { content: '–'; }
   .welcome-inner .btn.big { margin-bottom: 10px; }
   .welcome-inner .label { margin-top: 8px; }
 }
+
+/* Phone in landscape: no room for a bubble above the speaker, so the dialogue docks under the top bar, fully on screen.
+   It sits at the top so the on-screen keyboard (name question) does not cover it. */
+@media (max-height: 480px) {
+  .dialogue {
+    top: 54px !important; bottom: auto !important; left: 50% !important; width: min(94%, 700px);
+    max-height: calc(100% - 60px); overflow-y: auto; transform-origin: 50% 0; align-items: center;
+  }
+  .dialogue::after { display: none; }
+  .dialogue .speaker { margin-top: 0; }
+  .dialogue .name-field { justify-items: start; }
+  .dialogue .name-field input { min-height: 44px; width: min(280px, 100%); }
+  .dialogue .name-field small { display: none; }
+}
+@media (max-height: 480px) {
+  .dialogue .name-field { grid-column: 1; }
+  /* Setup fits one phone screen: both choices side by side, small previews, Start button visible without scrolling. */
+  .setup { padding: 8px 12px; }
+  .setup-inner { grid-template-columns: auto auto; gap: 4px 18px; width: auto; max-width: 100%; padding-bottom: 4px; }
+  .setup-inner > :nth-child(n + 3) { grid-column: 1 / -1; }
+  .setup .choices { gap: 6px; flex-wrap: nowrap; }
+  .setup .choice { min-width: 58px; padding: 3px 5px 5px; border-radius: 14px; font-size: 0.88em; }
+  .setup .choice canvas { width: 44px !important; height: 44px !important; }
+  .setup .choice[aria-pressed='true']::after { top: 2px; right: 2px; width: 16px; height: 16px; font-size: 11px; }
+  .setup > .setup-inner > .name-field { grid-template-columns: auto auto; align-items: center; gap: 2px 10px; }
+  .setup > .setup-inner > .name-field input { min-height: 44px; width: min(240px, 50vw); }
+  .setup > .setup-inner > .name-field small { grid-column: 1 / -1; }
+}
+/* Narrow phone: the objective must stop before the buttons on the right (lamp count + 3 buttons, about 300px). */
+@media (max-width: 700px) {
+  .objective { max-width: calc(100% - 310px); padding: 4px 10px; font-size: 0.86em; line-height: 1.25; }
+}

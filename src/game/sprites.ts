@@ -949,7 +949,8 @@ export function anchorOnStage(scene: Phaser.Scene, fx: number, fy: number) {
 
 /** Phaser built-in glow (WebGL only; the Canvas renderer has no FX, so the object is left as painted). */
 export function glow<T extends Phaser.GameObjects.Image | Phaser.GameObjects.Graphics>(obj: T, color = 0xffd27a, strength = 3) {
-  obj.postFX?.addGlow(color, strength, 0, false, 0.1, 12);
+  // ponytail: glow is one extra GPU pass per object, too heavy for phones, so touch devices skip it. Add a quality setting if some phones can afford it.
+  if (!matchMedia('(pointer: coarse)').matches) obj.postFX?.addGlow(color, strength, 0, false, 0.1, 12);
   return obj;
 }
 
