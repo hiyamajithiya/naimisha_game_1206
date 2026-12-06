@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naimisha — animated logo</title>
+<style>
+  :root{
+    --forest:#183B32; --forest-2:#0F2a23; --grass:#2F6B4F; --grass-2:#3F8A62;
+    --gold:#F5CF72; --gold-deep:#D9A441; --cream:#FFF3D6; --kurta:#D9713C;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    display:grid;place-items:center;min-height:100%;
+    background:radial-gradient(120% 90% at 50% 35%, #1f4a3e 0%, var(--forest) 45%, var(--forest-2) 100%);
+    font-family:"Noto Sans","Trebuchet MS",system-ui,sans-serif;color:var(--cream);
+  }
+  .stage{display:flex;flex-direction:column;align-items:center;gap:4px;padding:24px}
+  svg.emblem{width:min(78vw,380px);height:auto;overflow:visible}
+
+  /* ---------- wordmark ---------- */
+  .wordmark{
+    margin:0;font-size:clamp(44px,11vw,88px);font-weight:800;letter-spacing:.02em;line-height:1;
+    display:flex;
+  }
+  .wordmark span{
+    display:inline-block;
+    background:linear-gradient(100deg,var(--gold-deep) 0%,var(--gold) 35%,#fff8e4 50%,var(--gold) 65%,var(--gold-deep) 100%);
+    background-size:300% 100%;background-position:100% 0;
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 3px 0 rgba(0,0,0,.25));
+    opacity:0;transform:translateY(28px) scale(.7);
+    animation:letterIn .55s cubic-bezier(.34,1.56,.64,1) forwards, shimmer 1.4s ease-in-out 5.4s forwards;
+  }
+  .wordmark span:nth-child(1){animation-delay:3.70s,5.40s}
+  .wordmark span:nth-child(2){animation-delay:3.78s,5.40s}
+  .wordmark span:nth-child(3){animation-delay:3.86s,5.40s}
+  .wordmark span:nth-child(4){animation-delay:3.94s,5.40s}
+  .wordmark span:nth-child(5){animation-delay:4.02s,5.40s}
+  .wordmark span:nth-child(6){animation-delay:4.10s,5.40s}
+  .wordmark span:nth-child(7){animation-delay:4.18s,5.40s}
+  .wordmark span:nth-child(8){animation-delay:4.26s,5.40s}
+  @keyframes letterIn{to{opacity:1;transform:none}}
+  @keyframes shimmer{from{background-position:100% 0}to{background-position:0 0}}
+
+  .tagline{
+    margin:10px 0 0;font-size:clamp(15px,3.4vw,20px);font-weight:500;letter-spacing:.06em;
+    color:var(--cream);opacity:0;transform:translateY(8px);
+    animation:fadeUp .8s ease-out 4.8s forwards;
+  }
+  .tagline::before,.tagline::after{content:"•";color:var(--gold);margin:0 .6em;opacity:.8}
+  @keyframes fadeUp{to{opacity:.92;transform:none}}
+
+  /* ---------- emblem pieces ---------- */
+  .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.3s ease-in-out forwards}
+  .draw.d2{animation-delay:.25s}
+  @keyframes draw{to{stroke-dashoffset:0}}
+
+  .dots{opacity:0;animation:fade .6s ease-out 1.1s forwards}
+  @keyframes fade{to{opacity:1}}
+
+  .tree{transform-box:fill-box;transform-origin:50% 100%;transform:scale(0);animation:grow .9s cubic-bezier(.34,1.4,.64,1) .8s forwards}
+  @keyframes grow{to{transform:scale(1)}}
+
+  .petal{transform-box:fill-box;transform-origin:50% 100%;transform:scale(0) rotate(var(--r,0deg));
+    animation:bloom .6s cubic-bezier(.34,1.56,.64,1) forwards}
+  .petal.p1{animation-delay:1.45s}.petal.p2{animation-delay:1.55s}.petal.p3{animation-delay:1.65s}
+  @keyframes bloom{to{transform:scale(1) rotate(var(--r,0deg))}}
+
+  .roots path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .8s ease-out 1.5s forwards}
+
+  .canopy-glow{opacity:0;animation:fade .9s ease-out 3.6s forwards}
+  .halo{transform-box:fill-box;transform-origin:center;opacity:0;animation:halo 1.1s ease-out 3.55s forwards}
+  @keyframes halo{0%{opacity:.9;transform:scale(.2)}100%{opacity:0;transform:scale(2.6)}}
+
+  .spark{transform-box:fill-box;transform-origin:center;opacity:0;animation:spark 1s ease-out 3.6s forwards}
+  @keyframes spark{0%{opacity:0;transform:translate(0,0) scale(.3)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1)}}
+
+  .star{opacity:0;animation:twinkle 3s ease-in-out infinite}
+  @keyframes twinkle{0%,100%{opacity:.15}50%{opacity:.9}}
+
+  /* Jugnu idle (inner group, so it composes with the SMIL flight on the outer group) */
+  .jugnu-bob{animation:bob 2.4s ease-in-out 4s infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .wing{transform-box:fill-box;animation:flap .16s ease-in-out infinite alternate}
+  .wing.l{transform-origin:100% 80%}.wing.r{transform-origin:0% 80%}
+  @keyframes flap{from{transform:rotate(0)}to{transform:rotate(-22deg)}}
+  .wing.r{animation-name:flapR}
+  @keyframes flapR{from{transform:rotate(0)}to{transform:rotate(22deg)}}
+  .glow{transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.35);opacity:1}}
+  .trail{opacity:1;animation:trailOut 1s ease-in 4.2s forwards}
+  @keyframes trailOut{to{opacity:0}}
+
+  .replay{
+    margin-top:28px;font:600 14px/1 inherit;font-family:inherit;color:var(--forest);background:var(--gold);
+    border:0;border-radius:999px;padding:12px 22px;min-height:44px;cursor:pointer;
+    box-shadow:0 4px 0 var(--gold-deep);transition:transform .12s, box-shadow .12s;
+  }
+  .replay:hover{transform:translateY(-1px)}
+  .replay:active{transform:translateY(3px);box-shadow:0 1px 0 var(--gold-deep)}
+  .replay:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+  .note{margin-top:10px;font-size:12px;opacity:.55}
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important}
+    .trail,.halo,.spark{display:none}
+  }
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <div id="logo">
+  <svg class="emblem" viewBox="0 0 400 330" role="img" aria-labelledby="t">
+    <title id="t">Naimisha logo: Jugnu the firefly lights a sacred forest arch</title>
+    <defs>
+      <radialGradient id="g-glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#FFF6CF" stop-opacity="1"/>
+        <stop offset=".35" stop-color="#F5CF72" stop-opacity=".75"/>
+        <stop offset="1" stop-color="#F5CF72" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="g-arch" cx="50%" cy="38%" r="60%">
+        <stop offset="0" stop-color="#2a5d4b"/>
+        <stop offset="1" stop-color="#143229"/>
+      </radialGradient>
+      <linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#FFE7A3"/><stop offset="1" stop-color="#D9A441"/>
+      </linearGradient>
+      <clipPath id="clip-arch">
+        <path d="M120 272 V158 C120 104 168 78 200 40 C232 78 280 104 280 158 V272 Z"/>
+      </clipPath>
+      <!-- Flight path, shared by the trail and Jugnu -->
+      <path id="flight" d="M-30 70 C40 0 95 40 80 120 S150 250 230 200 S330 70 250 60 S190 85 200 100"/>
+      <mask id="m-trail">
+        <use href="#flight" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" pathLength="1"
+             stroke-dasharray="1" stroke-dashoffset="1">
+          <animate attributeName="stroke-dashoffset" from="1" to="0" begin="1.6s" dur="2.2s" fill="freeze"
+                   calcMode="spline" keySplines=".45 0 .55 1" keyTimes="0;1"/>
+        </use>
+      </mask>
+    </defs>
+
+    <!-- twinkling night specks -->
+    <g fill="#FFF3D6">
+      <circle class="star" cx="40" cy="190" r="1.6" style="animation-delay:.3s"/>
+      <circle class="star" cx="355" cy="120" r="1.8" style="animation-delay:1.1s"/>
+      <circle class="star" cx="330" cy="250" r="1.3" style="animation-delay:2s"/>
+      <circle class="star" cx="70" cy="40" r="1.4" style="animation-delay:.8s"/>
+      <circle class="star" cx="300" cy="20" r="1.2" style="animation-delay:1.6s"/>
+      <circle class="star" cx="25" cy="280" r="1.5" style="animation-delay:2.4s"/>
+    </g>
+
+    <!-- arch interior -->
+    <path d="M120 272 V158 C120 104 168 78 200 40 C232 78 280 104 280 158 V272 Z" fill="url(#g-arch)" class="dots" style="animation-delay:.4s"/>
+
+    <g clip-path="url(#clip-arch)">
+      <!-- light bloom inside arch once Jugnu arrives -->
+      <circle class="canopy-glow" cx="200" cy="130" r="110" fill="url(#g-glow)" opacity=".5"/>
+
+      <!-- Tree of stories -->
+      <g class="tree">
+        <path d="M193 272 C195 240 192 215 186 196 L214 196 C208 215 205 240 207 272 Z" fill="#7A4A2A" stroke="#4B2C18" stroke-width="2"/>
+        <path d="M200 205 C190 196 176 192 166 196 M200 205 C212 194 226 192 236 197" stroke="#4B2C18" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <circle cx="160" cy="178" r="34" fill="#2F6B4F" stroke="#1d4a36" stroke-width="2.5"/>
+        <circle cx="240" cy="178" r="34" fill="#2F6B4F" stroke="#1d4a36" stroke-width="2.5"/>
+        <circle cx="200" cy="158" r="40" fill="#3F8A62" stroke="#1d4a36" stroke-width="2.5"/>
+        <!-- Gond-inspired dot & dash decoration -->
+        <g fill="#FFF3D6" opacity=".85">
+          <circle cx="182" cy="140" r="2.2"/><circle cx="194" cy="134" r="2.2"/><circle cx="206" cy="134" r="2.2"/><circle cx="218" cy="140" r="2.2"/>
+          <circle cx="176" cy="156" r="2.2"/><circle cx="224" cy="156" r="2.2"/>
+          <circle cx="140" cy="172" r="2"/><circle cx="150" cy="186" r="2"/><circle cx="162" cy="196" r="2"/>
+          <circle cx="260" cy="172" r="2"/><circle cx="250" cy="186" r="2"/><circle cx="238" cy="196" r="2"/>
+        </g>
+        <g stroke="#F5CF72" stroke-width="2.4" stroke-linecap="round" opacity=".9">
+          <path d="M188 168 l6 -6 M200 172 v-9 M212 168 l-6 -6"/>
+          <path d="M148 168 l5 4 M268 168 l-5 4"/>
+        </g>
+      </g>
+      <!-- banyan aerial roots -->
+      <g class="roots" stroke="#5a3a22" stroke-width="1.8" fill="none" stroke-linecap="round">
+        <path pathLength="1" d="M140 206 C138 225 141 245 139 262"/>
+        <path pathLength="1" d="M152 210 C153 230 150 244 152 258"/>
+        <path pathLength="1" d="M248 210 C247 230 250 244 248 258"/>
+        <path pathLength="1" d="M260 206 C262 225 259 245 261 262"/>
+      </g>
+      <!-- ground -->
+      <path d="M110 262 Q200 250 290 262 V280 H110 Z" fill="#2F6B4F" class="dots" style="animation-delay:.9s"/>
+    </g>
+
+    <!-- Arch frame: temple / leaf ogee -->
+    <path class="draw" pathLength="1" d="M120 272 V158 C120 104 168 78 200 40 C232 78 280 104 280 158 V272"
+          fill="none" stroke="url(#g-gold)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="dots" d="M106 272 V156 C106 96 160 66 200 22 C240 66 294 96 294 156 V272"
+          fill="none" stroke="#F5CF72" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 11" opacity=".9"/>
+    <!-- finial -->
+    <g class="dots" style="animation-delay:1.2s">
+      <circle cx="200" cy="12" r="5" fill="#F5CF72"/>
+      <path d="M200 0 v-6" stroke="#F5CF72" stroke-width="3" stroke-linecap="round"/>
+    </g>
+
+    <!-- Lotus base -->
+    <g transform="translate(200 284)">
+      <path class="petal p3" style="--r:-58deg" d="M0 0 C-10 -14 -10 -30 0 -40 C10 -30 10 -14 0 0Z" fill="#E8B9A0" stroke="#D9713C" stroke-width="2"/>
+      <path class="petal p3" style="--r:58deg"  d="M0 0 C-10 -14 -10 -30 0 -40 C10 -30 10 -14 0 0Z" fill="#E8B9A0" stroke="#D9713C" stroke-width="2"/>
+      <path class="petal p2" style="--r:-28deg" d="M0 0 C-11 -15 -11 -34 0 -46 C11 -34 11 -15 0 0Z" fill="#F3CDB6" stroke="#D9713C" stroke-width="2"/>
+      <path class="petal p2" style="--r:28deg"  d="M0 0 C-11 -15 -11 -34 0 -46 C11 -34 11 -15 0 0Z" fill="#F3CDB6" stroke="#D9713C" stroke-width="2"/>
+      <path class="petal p1" d="M0 0 C-12 -16 -12 -38 0 -52 C12 -38 12 -16 0 0Z" fill="#FFF3D6" stroke="#D9713C" stroke-width="2"/>
+    </g>
+    <path class="draw d2" pathLength="1" d="M92 290 Q200 306 308 290" fill="none" stroke="#F5CF72" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- light trail -->
+    <g class="trail" mask="url(#m-trail)">
+      <use href="#flight" fill="none" stroke="#F5CF72" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 9"/>
+    </g>
+
+    <!-- arrival burst at Jugnu's rest point -->
+    <g transform="translate(200 100)">
+      <circle class="halo" r="22" fill="none" stroke="#FFF3D6" stroke-width="2"/>
+      <g fill="#F5CF72">
+        <circle class="spark" r="3" style="--x:-34px;--y:-20px"/>
+        <circle class="spark" r="2.5" style="--x:34px;--y:-22px"/>
+        <circle class="spark" r="2" style="--x:-40px;--y:14px"/>
+        <circle class="spark" r="3" style="--x:38px;--y:16px"/>
+        <circle class="spark" r="2" style="--x:0px;--y:-42px"/>
+        <circle class="spark" r="2.2" style="--x:-18px;--y:34px"/>
+        <circle class="spark" r="2.2" style="--x:20px;--y:34px"/>
+      </g>
+    </g>
+
+    <!-- Jugnu -->
+    <g id="jugnu" visibility="hidden">
+      <set attributeName="visibility" to="visible" begin="1.6s" fill="freeze"/>
+      <animateMotion begin="1.6s" dur="2.2s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1"
+                     keySplines=".45 0 .55 1">
+        <mpath href="#flight"/>
+      </animateMotion>
+      <g class="jugnu-bob">
+        <circle class="glow" r="26" fill="url(#g-glow)"/>
+        <ellipse class="wing l" cx="-9" cy="-9" rx="9" ry="6" fill="#FFF3D6" fill-opacity=".7" stroke="#FFF3D6" stroke-width="1"/>
+        <ellipse class="wing r" cx="9"  cy="-9" rx="9" ry="6" fill="#FFF3D6" fill-opacity=".7" stroke="#FFF3D6" stroke-width="1"/>
+        <ellipse cx="0" cy="2" rx="10" ry="12" fill="#F5CF72" stroke="#B8862E" stroke-width="1.6"/>
+        <path d="M-7 6 Q0 10 7 6" stroke="#D9A441" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <path d="M-3 -9 q-3 -6 -7 -7 M3 -9 q3 -6 7 -7" stroke="#4B2C18" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        <circle cx="-4" cy="-1" r="3.6" fill="#1E2A26"/><circle cx="4" cy="-1" r="3.6" fill="#1E2A26"/>
+        <circle cx="-3" cy="-2.4" r="1.3" fill="#fff"/><circle cx="5" cy="-2.4" r="1.3" fill="#fff"/>
+        <path d="M-2 4 q2 2 4 0" stroke="#1E2A26" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      </g>
+    </g>
+  </svg>
+
+  <h1 class="wordmark" aria-label="Naimisha">
+    <span aria-hidden="true">N</span><span aria-hidden="true">a</span><span aria-hidden="true">i</span><span aria-hidden="true">m</span><span aria-hidden="true">i</span><span aria-hidden="true">s</span><span aria-hidden="true">h</span><span aria-hidden="true">a</span>
+  </h1>
+  <p class="tagline">Where curiosity lights the way</p>
+  </div>
+
+  <button class="replay" id="replay" type="button">↻ Replay</button>
+  <p class="note">Working brand — trademark/domain clearance pending</p>
+</main>
+<script>
+  document.getElementById('replay').addEventListener('click', () => {
+    const old = document.getElementById('logo');
+    const fresh = old.cloneNode(true);
+    old.replaceWith(fresh); // restarts CSS animations
+    const svg = fresh.querySelector('svg');
+    if (svg.setCurrentTime) svg.setCurrentTime(0); // restarts SMIL flight + trail
+  });
+</script>
+</body>
+</html>
