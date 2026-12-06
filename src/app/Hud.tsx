@@ -6,6 +6,7 @@ import { isMuted, setMuted } from '../game/audio';
 import { input } from '../game/input';
 import { hint, openLore, restart, useStore } from '../state/store';
 import { GearIcon, LampIcon, SoundIcon } from './art';
+import { FullscreenButton } from './Fullscreen';
 import { LangSwitch } from './LangSwitch';
 
 export function Hud() {
@@ -53,6 +54,7 @@ export function Hud() {
         >
           <SoundIcon off={mute} />
         </button>
+        <FullscreenButton />
         <button className="btn icon" aria-label={t('ui.settings')} aria-expanded={menu} onClick={() => (menu ? closeMenu() : setMenu(true))}>
           <GearIcon />
         </button>

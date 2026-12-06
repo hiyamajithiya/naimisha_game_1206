@@ -1,12 +1,14 @@
 import { motion } from 'framer-motion';
 import { useT } from '../content/i18n';
 import { store } from '../state/store';
+import { FullscreenButton } from './Fullscreen';
 import { LangSwitch } from './LangSwitch';
 
 export function Welcome() {
   const t = useT();
   return (
     <section className="screen welcome">
+      <FullscreenButton className="btn icon corner" />
       {[...Array(9)].map((_, i) => (
         <span key={i} className="firefly" style={{ left: `${8 + i * 11}%`, top: `${15 + ((i * 37) % 60)}%`, animationDelay: `${-i * 0.9}s` }} aria-hidden="true" />
       ))}
@@ -20,8 +22,8 @@ export function Welcome() {
         <button className="btn big" onClick={() => store.set({ screen: 'setup' })} autoFocus>
           {t('ui.start')}
         </button>
-        <p className="label">{t('ui.adaptedLabel')}</p>
         <LangSwitch />
+        <p className="label">{t('ui.adaptedLabel')}</p>
       </motion.div>
     </section>
   );
