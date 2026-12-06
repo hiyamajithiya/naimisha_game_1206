@@ -67,6 +67,8 @@ export class ForestScene extends Phaser.Scene {
     this.add.rectangle(0, 0, VIEW.w, VIEW.h, 0x07151c, 0.3).setOrigin(0).setScrollFactor(0).setDepth(5000);
 
     this.cameras.main.setBounds(0, 0, WORLD.w, WORLD.h).startFollow(this.player.root, true, 0.12, 0.12);
+    // Smoke-test hook, only with ?debug in the URL: lets a browser script place the avatar.
+    if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { __player: this.player.root, __store: store });
   }
 
   private npc(x: number, y: number, paint: (g: Phaser.GameObjects.Graphics) => void, w: number) {

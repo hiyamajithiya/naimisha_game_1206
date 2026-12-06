@@ -148,7 +148,7 @@ export function paintDiamond(g: G) {
 }
 
 export function paintJugnuGlow(g: G) {
-  for (const r of [74, 54, 38, 24]) g.fillStyle(GOLD, 0.11).fillCircle(0, 0, r);
+  for (let r = 78; r >= 18; r -= 5) g.fillStyle(GOLD, 0.04).fillCircle(0, 0, r);
 }
 
 export function paintJugnu(g: G) {

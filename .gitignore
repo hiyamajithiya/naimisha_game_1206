@@ -3,3 +3,4 @@ dist
 .jetro
 *.log
 .archify
+.playwright-mcp
