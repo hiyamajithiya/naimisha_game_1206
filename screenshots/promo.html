@@ -1,0 +1,69 @@
+<!doctype html>
+<!-- Promo reel source. Open over http and record the 1280x720 page; document.title becomes "done" at the end. -->
+<meta charset="utf-8">
+<title>Naimisha promo</title>
+<style>
+  html, body { margin: 0; background: #06120f; overflow: hidden; }
+  #reel { position: relative; width: 1280px; height: 720px; overflow: hidden; font-family: "Noto Sans", "Segoe UI", "Nirmala UI", sans-serif; color: #fff7e0; }
+  .scene { position: absolute; inset: 0; opacity: 0; transition: opacity .7s ease; }
+  .scene.on { opacity: 1; }
+  .scene img, .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.02); }
+  .scene.on img { animation: drift var(--d) linear forwards; }
+  .scene:nth-child(even).on img { animation-name: drift2; }
+  @keyframes drift { to { transform: scale(1.14) translate(-1.5%, -1%); } }
+  @keyframes drift2 { from { transform: scale(1.14) translate(1.5%, 1%); } to { transform: scale(1.02); } }
+  .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4,14,12,.15) 35%, rgba(4,14,12,.88) 100%); }
+  .dark .shade { background: rgba(4,14,12,.8); }
+  .dark img { filter: blur(9px); }
+  .cap { position: absolute; left: 72px; right: 72px; bottom: 64px; opacity: 0; transform: translateY(26px); transition: opacity .6s ease .35s, transform .6s ease .35s; }
+  .on .cap { opacity: 1; transform: none; }
+  .center .cap { bottom: auto; top: 50%; text-align: center; transform: translateY(calc(-50% + 26px)); }
+  .center.on .cap { transform: translateY(-50%); }
+  h1 { margin: 0; font-size: 112px; letter-spacing: 6px; color: #ffd76a; text-shadow: 0 0 44px rgba(255,200,80,.65); }
+  h2 { margin: 0; font-size: 56px; line-height: 1.15; text-shadow: 0 3px 18px #000; }
+  p { margin: 14px 0 0; font-size: 28px; color: #ffe9a8; text-shadow: 0 2px 12px #000; }
+  .tag { display: inline-block; margin-bottom: 14px; padding: 6px 16px; border-radius: 999px; background: #ffd76a; color: #1c1403; font-size: 20px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+  .fly { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #ffe98a; box-shadow: 0 0 16px 6px rgba(255,220,110,.75); animation: fly 6s ease-in-out infinite alternate; }
+  @keyframes fly { to { transform: translate(90px, -70px); opacity: .35; } }
+</style>
+<div id="reel"></div>
+<script>
+  const S = [
+    [4.5, '01-welcome.png', 'center dark', '', '<h1>NAIMISHA</h1>', 'A Panchatantra adventure, lit by a firefly'],
+    [4, '08-exploring-the-forest.png', '', 'Explore', '<h2>Walk an ancient forest</h2>', 'Jugnu the firefly lights the way'],
+    [4, '06-rabbit-asks-name.png', '', 'Meet', '<h2>The animals know your name</h2>', 'Every character speaks in its own voice'],
+    [4, '05-story-lamp-lit.png', '', 'Discover', '<h2>Light the story lamps</h2>', 'Uncover the old tale, piece by piece'],
+    [4, '11-reflection-on-lotus.png', '', 'Solve', '<h2>Find the reflection in the water</h2>', 'Puzzles from the story itself'],
+    [8, 'video', '', 'Real gameplay', '<h2>Play it, don\'t just read it</h2>', ''],
+    [4, '13-ending-lion-arrives.png', '', 'The lion', '<h2>Then the lion arrives</h2>', 'Can a small rabbit outwit a king?'],
+    [4, '16-ending-lion-leaps.png', '', 'The ending', '<h2>Wit wins over strength</h2>', 'The Panchatantra ending, told as it was'],
+    [4.5, '17-ending-forest-celebrates.png', 'center dark', '', '<h2>English · हिन्दी · ગુજરાતી</h2>', 'Phone, tablet and desktop. Works offline. No accounts, no ads.'],
+    [6, '18-quest-complete.png', 'center dark', '', '<h1>NAIMISHA</h1>', 'Free and open source (MIT)<br>github.com/hiyamajithiya/naimisha_game_1206'],
+  ];
+  const reel = document.getElementById('reel');
+  const els = S.map(([d, src, cls, tag, head, sub]) => {
+    const e = document.createElement('div');
+    e.className = 'scene ' + cls;
+    e.style.setProperty('--d', d + 's');
+    e.innerHTML = (src === 'video' ? '<canvas width="1280" height="720"></canvas>' : `<img src="${src}">`)
+      + `<div class="shade"></div><div class="cap">${tag ? `<span class="tag">${tag}</span>` : ''}${head}${sub ? `<p>${sub}</p>` : ''}</div>`;
+    return reel.appendChild(e);
+  });
+  for (let i = 0; i < 14; i++) {
+    const f = document.createElement('i');
+    f.className = 'fly';
+    f.style.cssText = `left:${(i * 97) % 1240}px;top:${(i * 211) % 680}px;animation-delay:${-i * 0.7}s`;
+    reel.appendChild(f);
+  }
+  // Clip is painted through a canvas: screen recorders often miss the video layer itself.
+  const vid = Object.assign(document.createElement('video'), { src: 'gameplay-clip.webm', muted: true, preload: 'auto' });
+  const pen = document.querySelector('canvas').getContext('2d');
+  (function paint() { pen.drawImage(vid, 0, 0, 1280, 720); requestAnimationFrame(paint); })();
+  const show = (i) => {
+    els.forEach((e, n) => e.classList.toggle('on', n === i));
+    if (i === S.length) return void (document.title = 'done');
+    if (S[i][1] === 'video') { vid.playbackRate = 1.5; vid.play().catch(() => {}); }
+    setTimeout(show, S[i][0] * 1000, i + 1);
+  };
+  window.onload = () => setTimeout(show, 600, 0);
+</script>
