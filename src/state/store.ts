@@ -63,6 +63,9 @@ export function nextLine() {
   if (lore) findLore(lore);
 }
 
+/** The optional player name: kept short, with markup characters removed. Session only, never stored. */
+export const setName = (v: string) => store.set({ playerName: v.replace(/[<>{}]/g, '').trimStart().slice(0, 14) });
+
 export function startGame() {
   const first = !state.hubIntroSeen;
   store.set({ screen: 'hub', hubIntroSeen: true });

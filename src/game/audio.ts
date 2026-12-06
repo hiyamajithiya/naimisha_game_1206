@@ -114,8 +114,9 @@ export const sfx = (name: keyof typeof SFX) => SFX[name]();
 export const voice = (who: string) => VOICES[who]?.();
 
 // ---- Speech: on-device voices only ----
-const PITCH: Record<string, [number, number]> = {
-  rabbit: [1.6, 1.05], deer: [1.25, 0.9], monkey: [1.4, 1.15], jugnu: [1.8, 1.05], unicorn: [1.5, 1], pony: [1.15, 1], elephant: [0.6, 0.9],
+/** Per character: [voice slot, pitch, rate]. Each slot picks a different installed voice when the device has several. */
+const CAST: Record<string, [number, number, number]> = {
+  rabbit: [1, 1.7, 1.1], deer: [2, 1.2, 0.82], monkey: [3, 1.5, 1.35], jugnu: [4, 2, 1.15], unicorn: [5, 1.6, 0.95], pony: [6, 1, 1.05], elephant: [7, 0.3, 0.8],
 };
 let speechTimer = 0;
 
@@ -137,9 +138,12 @@ export function speak(text: string, locale: Locale, who = '', delay = 80) {
     const v = speechSynthesis.getVoices().filter((x) => x.localService && x.lang.toLowerCase().startsWith(locale));
     if (!v.length) return;
     const u = new SpeechSynthesisUtterance(text);
-    u.voice = v.find((x) => x.lang.endsWith('IN')) ?? v[0];
+    v.sort((a, b) => Number(b.lang.endsWith('IN')) - Number(a.lang.endsWith('IN')) || a.name.localeCompare(b.name));
+    const [slot, pitch, rate] = CAST[who] ?? [0, 1, 0.95];
+    u.voice = v[slot % v.length];
     u.lang = u.voice.lang;
-    [u.pitch, u.rate] = PITCH[who] ?? [1, 0.95];
+    u.pitch = pitch;
+    u.rate = rate;
     speechSynthesis.speak(u);
   }, delay);
 }

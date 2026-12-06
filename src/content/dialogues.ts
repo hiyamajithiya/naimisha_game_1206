@@ -6,7 +6,7 @@ type Speaker = 'jugnu' | 'rabbit' | 'deer' | 'monkey';
 export const DIALOGUES: Record<DialogueId, { speaker: Speaker; lines: number; lore?: string }> = {
   hubIntro: { speaker: 'jugnu', lines: 3, lore: 'naimisha' },
   arrival: { speaker: 'jugnu', lines: 2 },
-  rabbit1: { speaker: 'rabbit', lines: 4 },
+  rabbit1: { speaker: 'rabbit', lines: 5 },
   deer: { speaker: 'deer', lines: 2, lore: 'deer' },
   monkey: { speaker: 'monkey', lines: 3, lore: 'monkey' },
   pondIntro: { speaker: 'jugnu', lines: 2 },

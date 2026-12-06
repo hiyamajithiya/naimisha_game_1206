@@ -44,13 +44,14 @@
   "dlg.hubIntro.3": "Walk into the glowing portal. A forest story is waiting!",
   "dlg.arrival.1": "This is the Panchatantra forest. It feels very quiet…",
   "dlg.arrival.2": "Let us find the animals and ask what is wrong.",
-  "dlg.rabbit1.1": "Welcome, traveller. Our forest lives in fear.",
-  "dlg.rabbit1.2": "A proud lion hunts whenever he likes.",
-  "dlg.rabbit1.3": "So we promised to send him one animal every day. Today it is my turn.",
-  "dlg.rabbit1.4": "I am small, but I have an idea. First, talk to Deer and Monkey.",
-  "dlg.deer.1": "The lion is the strongest of us all. Nobody can fight him.",
+  "dlg.rabbit1.1": "Hello, little one! I am Rabbit. What is your name?",
+  "dlg.rabbit1.2": "Welcome, {name}. Our forest lives in fear.",
+  "dlg.rabbit1.3": "A proud lion hunts whenever he likes.",
+  "dlg.rabbit1.4": "So we promised to send him one animal every day. Today it is my turn.",
+  "dlg.rabbit1.5": "I am small, but I have an idea. First, talk to Deer and Monkey.",
+  "dlg.deer.1": "{name}, the lion is the strongest of us all. Nobody can fight him.",
   "dlg.deer.2": "But strength is not the only kind of power.",
-  "dlg.monkey.1": "From the treetops I see everything!",
+  "dlg.monkey.1": "{name}! From the treetops I see everything!",
   "dlg.monkey.2": "That lion thinks he is the only king. He hates the thought of a rival.",
   "dlg.monkey.3": "Rabbit was looking at the pond this morning. Go and see!",
   "dlg.pondIntro.1": "Look at the water. Someone is looking back at you!",
@@ -115,5 +116,6 @@
   "intro.jugnu": "I am Jugnu, your firefly friend.",
   "intro.unicorn": "I am Tara, your unicorn friend.",
   "intro.pony": "I am Chetak, your pony friend.",
-  "intro.elephant": "I am Gaju, your little elephant friend."
+  "intro.elephant": "I am Gaju, your little elephant friend.",
+  "word.friend": "friend"
 }

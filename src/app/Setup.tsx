@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { TABLES, useT } from '../content/i18n';
 import { paintSprite, spriteSize } from '../game/sprites';
-import { startGame, store, useStore } from '../state/store';
+import { setName, startGame, store, useStore } from '../state/store';
 import type { Avatar, CompanionId } from '../state/types';
 
 const AVATARS: [Avatar, string][] = [['boy', 'player'], ['girl', 'girl']];
@@ -59,7 +59,7 @@ export function Setup() {
             maxLength={14}
             autoComplete="off"
             enterKeyHint="done"
-            onChange={(e) => store.set({ playerName: e.target.value.replace(/[<>{}]/g, '').trimStart() })}
+            onChange={(e) => setName(e.target.value)}
           />
           <small>{t('setup.nameNote')}</small>
         </label>

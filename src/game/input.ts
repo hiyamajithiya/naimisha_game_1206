@@ -26,6 +26,11 @@ const MOVE = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft
 function onKeyDown(e: KeyboardEvent) {
   const s = store.get();
   if (s.screen !== 'hub' && s.screen !== 'forest') return;
+  // Typing a name in the speech bubble: letters must not move the avatar or skip the line. Enter confirms.
+  if (e.target instanceof HTMLInputElement) {
+    if (e.code === 'Enter' && s.dialogue) nextLine();
+    return;
+  }
   const onButton = e.target instanceof HTMLButtonElement;
   const go = e.code === 'KeyE' || ((e.code === 'Enter' || e.code === 'Space') && !onButton);
   if (MOVE.includes(e.code) || e.code === 'Space') e.preventDefault();

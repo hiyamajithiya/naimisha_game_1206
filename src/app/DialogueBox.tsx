@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { DIALOGUES } from '../content/dialogues';
 import { useT } from '../content/i18n';
 import { hush, talk } from '../game/audio';
-import { nextLine, useStore } from '../state/store';
+import { nextLine, setName, useStore } from '../state/store';
 
 export function DialogueBox() {
   const t = useT();
@@ -22,7 +22,10 @@ export function DialogueBox() {
   const speaker = d && DIALOGUES[d.id].speaker;
   const who = speaker === 'jugnu' ? companion : speaker;
   // The companion greets the player by name, and calls them by name when a new conversation starts.
-  let line = d ? t(`dlg.${d.id}.${d.line + 1}`) : '';
+  // Animals call the player by name; without a name they say "friend".
+  let line = d ? t(`dlg.${d.id}.${d.line + 1}`).replace('{name}', name || t('word.friend')) : '';
+  // Rabbit asks for the name when they first meet. Answering is optional.
+  const ask = d?.id === 'rabbit1' && d.line === 0;
   if (d?.id === 'hubIntro' && d.line === 0) line = `${name ? t('greet.named').replace('{name}', name) : t('greet')} ${t(`intro.${companion}`)}`;
   else if (speaker === 'jugnu' && d?.line === 0 && name) line = `${name}! ${line}`;
   // Heard as well as read: the speaker's call first, then the line aloud.
@@ -38,6 +41,12 @@ export function DialogueBox() {
           <p className="line" aria-live="polite">
             {line}
           </p>
+          {ask && (
+            <label className="name-field">
+              <input type="text" value={name} maxLength={14} autoComplete="off" enterKeyHint="done" aria-label={t('setup.name')} onChange={(e) => setName(e.target.value)} autoFocus />
+              <small>{t('setup.nameNote')}</small>
+            </label>
+          )}
           <button className="btn primary" onClick={nextLine}>
             {t('ui.next')} <kbd>E</kbd>
           </button>
