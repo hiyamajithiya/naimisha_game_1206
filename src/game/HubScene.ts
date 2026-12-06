@@ -65,7 +65,10 @@ export class HubScene extends Phaser.Scene {
     }
     if (!this.entered && Math.hypot(p.x - HUB.portal.x, p.y - HUB.portal.y) < 46) {
       this.entered = true;
-      enterForest();
+      // Sweep into the portal, fade, then cut to the forest.
+      const cam = this.cameras.main;
+      cam.pan(HUB.portal.x, HUB.portal.y - 70, 650, 'Sine.easeIn').zoomTo(2.2, 650, 'Sine.easeIn').fadeOut(650, 8, 20, 16);
+      this.time.delayedCall(680, enterForest);
     }
   }
 }

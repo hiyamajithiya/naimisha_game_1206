@@ -39,6 +39,8 @@ export default function App() {
   const t = useT();
   const screen = useStore((s) => s.screen);
   const locale = useStore((s) => s.locale);
+  const talking = useStore((s) => !!s.dialogue);
+  const runId = useStore((s) => s.runId);
   useEffect(() => attachKeyboard(), []);
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -49,6 +51,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <main className="stage">
         {inGame && <GameCanvas />}
+        <div className={inGame && talking ? 'bars on' : 'bars'} aria-hidden="true" />
         {inGame && <Hud />}
         {inGame && <Joystick />}
         {screen === 'welcome' && <Welcome />}
@@ -58,6 +61,13 @@ export default function App() {
         {inGame && <PuzzleBar />}
         {inGame && <DialogueBox />}
         {inGame && <Toast />}
+        {/* Cinema: a title card on arrival, and a fade from black on every cut. */}
+        {screen === 'forest' && (
+          <motion.div key={runId} className="title-card" aria-hidden="true" initial={{ opacity: 0, scale: 1.25 }} animate={{ opacity: [0, 1, 1, 0], scale: [1.25, 1, 1, 0.97] }} transition={{ duration: 3.6, times: [0, 0.25, 0.75, 1], ease: 'easeOut' }}>
+            {t('ui.portalForest')}
+          </motion.div>
+        )}
+        <motion.div key={screen} className="fade" aria-hidden="true" initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 0.9, ease: 'easeOut' }} />
         <LoreCard />
         <div className="rotate">
           <span className="rotate-icon" aria-hidden="true" />

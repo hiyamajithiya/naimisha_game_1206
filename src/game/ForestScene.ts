@@ -3,7 +3,7 @@ import { REFLECTION_CONFIG } from './puzzles/reflection';
 import { DIALOGUES } from '../content/dialogues';
 import { openPuzzle, selectStone, setAnchor, shineLight, startDialogue, store } from '../state/store';
 import { Companion, Player } from './actors';
-import { voice } from './audio';
+import { setWater, voice } from './audio';
 import { input } from './input';
 import {
   BANYAN, BIG_TREE, DEER, GATHERING, INTERACT_RADIUS, LAMPS, LAMP_RADIUS, LION, MONKEY, OBSTACLES, POND, POND_EDGE,
@@ -11,6 +11,7 @@ import {
 } from './map';
 import { Dusk, atmosphere, glow, prop, sprite } from './sprites';
 
+type Actor = { root: Phaser.GameObjects.Container; img: Phaser.GameObjects.Image; scale: number };
 type Target = { x: number; y: number; r: number; act: () => void; mark: boolean; markY: number };
 
 export class ForestScene extends Phaser.Scene {
@@ -18,6 +19,10 @@ export class ForestScene extends Phaser.Scene {
   private jugnu!: Companion;
   private dusk!: Dusk;
   private rabbit!: Phaser.GameObjects.Container;
+  private cast: Record<string, Actor> = {};
+  private rabbitStill = true;
+  private cine = false;
+  private zoomed = false;
   private marker!: Phaser.GameObjects.Image;
   private reflection!: Phaser.GameObjects.Image;
   private lotus!: Phaser.GameObjects.Image;
@@ -99,7 +104,34 @@ export class ForestScene extends Phaser.Scene {
     img.setInteractive().on('pointerdown', () => voice(key));
     // breathing idle: stretch from the feet
     this.tweens.add({ targets: img, scaleY: scale * 1.04, duration: 1000 + shadowW * 8, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.cast[key] = { root, img, scale };
     return root;
+  }
+
+  /** Animals are alive: they turn to face the player, bounce while they speak and perk up when the player comes close. */
+  private react(key: string, speaking: boolean, moving = false) {
+    const a = this.cast[key], p = this.player.root;
+    const near = Math.hypot(p.x - a.root.x, p.y - a.root.y) < 230;
+    if (!moving) a.img.scaleX = a.scale * (p.x >= a.root.x ? 1 : -1);
+    a.img.y = speaking ? -Math.abs(Math.sin(this.t * 9)) * 8 : moving ? -Math.abs(Math.sin(this.t * 11)) * 12 : near ? -Math.abs(Math.sin(this.t * 4.5)) * 3 : 0;
+    a.img.rotation = speaking ? Math.sin(this.t * 9) * 0.04 : 0;
+  }
+
+  /** Cut-scene: the camera sweeps to the den, the lion rears and roars, the ground shakes, then the camera returns. */
+  private lionReveal() {
+    const cam = this.cameras.main, p = this.player.root, lion = this.cast.lion;
+    this.cine = true;
+    cam.stopFollow().pan(lion.root.x, LION.y - 50, 800, 'Sine.easeInOut').zoomTo(1.4, 800, 'Sine.easeInOut');
+    this.time.delayedCall(850, () => {
+      voice('lion');
+      cam.shake(900, 0.009);
+      this.tweens.add({ targets: lion.img, y: -26, duration: 220, yoyo: true, repeat: 1, ease: 'Quad.easeOut' });
+    });
+    this.time.delayedCall(2400, () => cam.pan(p.x, p.y, 600, 'Sine.easeInOut').zoomTo(1, 600, 'Sine.easeInOut'));
+    this.time.delayedCall(3050, () => {
+      cam.startFollow(p, true, 0.12, 0.12);
+      this.cine = false;
+    });
   }
 
   private blocked = (x: number, y: number) => {
@@ -108,7 +140,7 @@ export class ForestScene extends Phaser.Scene {
     const hit = (cx: number, cy: number, r: number) => (x - cx) ** 2 + (y - cy) ** 2 < r * r;
     if (hit(WELL.x, WELL.y - 12, 52) || hit(BANYAN.x, BANYAN.y - 6, 46) || hit(BIG_TREE.x, BIG_TREE.y - 6, 30)) return true;
     if (hit(LION.x, LION.y + 10, 135)) return true;
-    if (hit(DEER.x, DEER.y, 30) || hit(MONKEY.x, MONKEY.y, 26) || hit(this.rabbit.x, this.rabbit.y, 24)) return true;
+    if (hit(DEER.x, DEER.y, 30) || hit(MONKEY.x, MONKEY.y, 26) || (this.rabbitStill && hit(this.rabbit.x, this.rabbit.y, 24))) return true;
     return OBSTACLES.some((o) => hit(o.x, o.y - 6, o.r + 10));
   };
 
@@ -116,7 +148,14 @@ export class ForestScene extends Phaser.Scene {
     const dt = Math.min(delta, 50) / 1000;
     this.t += dt;
     const s = store.get(), q = s.quest, pz = s.puzzle, p = this.player.root, cam = this.cameras.main;
-    const paused = !!s.dialogue || pz.open || !!s.loreOpen;
+    const paused = !!s.dialogue || pz.open || !!s.loreOpen || this.cine;
+    const speaker = s.dialogue && DIALOGUES[s.dialogue.id].speaker;
+
+    // Conversations get a slow push-in, like a close-up.
+    if (!this.cine && !pz.open && !!s.dialogue !== this.zoomed) {
+      this.zoomed = !!s.dialogue;
+      cam.zoomTo(this.zoomed ? 1.14 : 1, 450, 'Sine.easeInOut', true);
+    }
 
     // Puzzle open/close: the avatar steps onto the stones and the camera centres on the pond.
     if (pz.open !== this.wasOpen) {
@@ -165,27 +204,47 @@ export class ForestScene extends Phaser.Scene {
     }
 
     const atWell = q === 'PLAN' || q === 'RESOLUTION' || q === 'COMPLETE';
-    const rp = atWell ? RABBIT_AT_WELL : GATHERING;
-    if (this.rabbit.x !== rp.x) this.rabbit.setPosition(rp.x, rp.y).setDepth(rp.y);
+    // Rabbit walks with the player to the pond, then runs ahead to the well. He never teleports.
+    const follow = q === 'REFLECTION';
+    const rp = follow ? { x: p.x - this.player.dir * 62, y: p.y + 16 } : atWell ? RABBIT_AT_WELL : GATHERING;
+    const rd = Math.hypot(rp.x - this.rabbit.x, rp.y - this.rabbit.y);
+    const hopping = rd > 8 && !pz.open && !s.dialogue;
+    if (hopping) {
+      const step = Math.min(rd, (follow ? Math.max(150, rd * 3) : 300) * dt);
+      this.cast.rabbit.img.scaleX = 0.5 * (rp.x >= this.rabbit.x ? 1 : -1);
+      this.rabbit.x += ((rp.x - this.rabbit.x) / rd) * step;
+      this.rabbit.y += ((rp.y - this.rabbit.y) / rd) * step;
+      this.rabbit.setDepth(this.rabbit.y);
+    }
+    this.rabbitStill = !follow && !hopping;
+    this.react('rabbit', speaker === 'rabbit', hopping);
+    this.react('deer', speaker === 'deer');
+    this.react('monkey', speaker === 'monkey');
+    // The lion prowls along his rocks and glares at anyone who comes near.
+    const lion = this.cast.lion, lionNear = Math.hypot(p.x - LION.x, p.y - LION.y) < 340;
+    if (!this.cine) lion.root.x = LION.x + Math.sin(this.t * 0.45) * 44;
+    lion.img.scaleX = lion.scale * ((lionNear ? p.x >= lion.root.x : Math.cos(this.t * 0.45) > 0) ? 1 : -1);
+    if (!this.cine) lion.img.y = -Math.abs(Math.sin(this.t * (lionNear ? 5 : 2.4))) * (lionNear ? 5 : 2);
 
     const inZone = Math.hypot(p.x - POND.x, p.y - POND.y) < POND.zone;
+    setWater(1 - (Math.hypot(p.x - POND.x, p.y - POND.y) - 200) / 700);
     if (q === 'REFLECTION' && inZone && !s.pondIntroSeen && !paused) {
       store.set({ pondIntroSeen: true });
       startDialogue('pondIntro');
     }
 
     // First time the player comes close to the den, the lion roars and the ground trembles.
-    if (!this.roared && Math.hypot(p.x - LION.x, p.y - LION.y) < 300) {
+    if (!this.roared && !paused && Math.hypot(p.x - LION.x, p.y - LION.y) < 310) {
       this.roared = true;
-      voice('lion');
-      cam.shake(450, 0.006);
+      this.lionReveal();
     }
 
     const seen = (a: { x: number; y: number }) => Math.hypot(p.x - a.x, p.y - a.y) < 330;
     const targets: Target[] = [];
     const R = INTERACT_RADIUS;
-    if (atWell) targets.push({ ...rp, r: R, act: () => startDialogue('well'), mark: q === 'PLAN', markY: 66 });
-    else targets.push({ ...rp, r: R, act: () => startDialogue('rabbit1'), mark: q === 'ARRIVAL', markY: 66 });
+    const rab = { x: this.rabbit.x, y: this.rabbit.y };
+    if (atWell) targets.push({ ...rab, r: R, act: () => startDialogue('well'), mark: q === 'PLAN', markY: 66 });
+    else if (!follow) targets.push({ ...rab, r: R, act: () => startDialogue('rabbit1'), mark: q === 'ARRIVAL', markY: 66 });
     if (q !== 'ARRIVAL') {
       targets.push({ ...DEER, r: R, act: () => startDialogue('deer'), mark: q === 'INVESTIGATE' && !s.talked.deer && seen(DEER), markY: 78 });
       targets.push({ ...MONKEY, r: R, act: () => startDialogue('monkey'), mark: q === 'INVESTIGATE' && !s.talked.monkey && seen(MONKEY), markY: 64 });
@@ -218,7 +277,8 @@ export class ForestScene extends Phaser.Scene {
     if (s.dialogue) {
       const who = DIALOGUES[s.dialogue.id].speaker;
       const at = who === 'jugnu' ? { x: this.jugnu.head.x, y: this.jugnu.head.y + 64 } : who === 'deer' ? DEER : who === 'monkey' ? MONKEY : this.rabbit;
-      setAnchor((at.x - cam.scrollX) / VIEW.w, (at.y - 64 - cam.scrollY) / VIEW.h);
+      // world to view, including the close-up zoom
+      setAnchor(0.5 + ((at.x - cam.midPoint.x) * cam.zoom) / VIEW.w, 0.5 + ((at.y - 64 - cam.midPoint.y) * cam.zoom) / VIEW.h);
     }
 
     const side = goal && !pz.open ? (goal.x >= p.x ? 1 : -1) : 1;

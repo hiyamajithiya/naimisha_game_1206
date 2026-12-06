@@ -247,3 +247,16 @@ details[open] summary::before { content: '–'; }
 }
 .name-field input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .name-field small { font-weight: 400; opacity: 0.85; }
+
+/* Cinema layer */
+.fade { position: absolute; inset: 0; background: #08140f; pointer-events: none; z-index: 40; }
+.bars { position: absolute; inset: 0; pointer-events: none; }
+.bars::before, .bars::after { content: ''; position: absolute; left: 0; right: 0; height: 7%; background: #050b09; transition: transform 0.5s ease; }
+.bars::before { top: 0; transform: translateY(-100%); }
+.bars::after { bottom: 0; transform: translateY(100%); }
+.bars.on::before, .bars.on::after { transform: none; }
+.title-card {
+  position: absolute; left: 0; right: 0; top: 62%; text-align: center; pointer-events: none; z-index: 7;
+  font-weight: 700; font-size: clamp(28px, 6.5vw, 64px); letter-spacing: 0.06em; color: var(--gold);
+  text-shadow: 0 0 28px rgba(245, 207, 114, 0.75), 0 4px 0 rgba(0, 0, 0, 0.55);
+}

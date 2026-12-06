@@ -107,6 +107,11 @@ const SFX = {
   portal: () => tone(0, 0.8, [180, 900], { type: 'triangle', vol: 0.18, vib: 9, depth: 40 }),
   win: () => notes([523, 659, 784, 1047, 784, 1047, 1319], 0.13, 0.45, { type: 'triangle', vol: 0.24 }),
   cricket: () => [0, 0.07, 0.14].forEach((at) => tone(at, 0.04, [4300], { vol: 0.025 })),
+  tweet: () => [0, 0.13, 0.26].forEach((at) => tone(at, 0.09, [2600, 3700], { vol: 0.05 })),
+  warble: () => tone(0, 0.55, [3100, 2700, 3300], { vol: 0.045, vib: 26, depth: 420 }),
+  // rising two-note call, repeated higher each time, like a koel
+  koel: () => [0, 0.45, 0.9].forEach((at, i) => tone(at, 0.32, [820 + i * 90, 1250 + i * 130], { vol: 0.06 })),
+  frog: () => [0, 0.2].forEach((at) => tone(at, 0.12, [190, 150], { type: 'square', vol: 0.035, vib: 45, depth: 30, cut: 700 })),
   owl: () => [0, 0.34].forEach((at) => tone(at, 0.28, [430, 380], { vol: 0.06 })),
 };
 
@@ -191,10 +196,51 @@ store.subscribe(() => {
   }
 });
 
-// Night ambience while exploring: crickets, and an owl now and then. Only once audio has been unlocked by a tap.
+// ---- Jungle ambience: a bed of wind in the leaves, falling water that grows louder near the pond, and wildlife calls ----
+let wind: GainNode | undefined, water: GainNode | undefined;
+let waterLevel = 0;
+
+/** 0..1: how close the player is to the water. The forest scene sets it every frame. */
+export const setWater = (v: number) => (waterLevel = Math.max(0, Math.min(1, v)));
+
+function bed(c: AudioContext) {
+  // two seconds of noise, looped; each layer filters it differently
+  const buf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const layer = (type: BiquadFilterType, freq: number, q: number) => {
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = buf;
+    s.loop = true;
+    f.type = type;
+    f.frequency.value = freq;
+    f.Q.value = q;
+    g.gain.value = 0;
+    s.connect(f).connect(g).connect(out);
+    s.start();
+    return g;
+  };
+  wind = layer('lowpass', 420, 0.5);
+  water = layer('bandpass', 1500, 0.4);
+}
+
+// Only once audio has been unlocked by a tap. Levels ease toward their targets, so nothing clicks or jumps.
 setInterval(() => {
-  const sc = store.get().screen;
-  if (!ctx || document.hidden || (sc !== 'forest' && sc !== 'hub')) return;
-  if (Math.random() < 0.12) sfx('owl');
-  else if (Math.random() < 0.7) sfx('cricket');
-}, 1700);
+  if (!ctx) return;
+  const sc = store.get().screen, on = !document.hidden && (sc === 'forest' || sc === 'hub');
+  try {
+    if (!wind) bed(ctx);
+    const now = ctx.currentTime;
+    wind!.gain.setTargetAtTime(on ? 0.05 + Math.random() * 0.05 : 0, now, 1.2); // gusts
+    water!.gain.setTargetAtTime(on && sc === 'forest' ? 0.012 + waterLevel * 0.13 : 0, now, 0.4);
+  } catch {
+    return;
+  }
+  if (!on) return;
+  const r = Math.random();
+  if (waterLevel > 0.5 && r < 0.25) sfx('frog');
+  else if (r < 0.14) sfx('tweet');
+  else if (r < 0.24) sfx('warble');
+  else if (r < 0.3) sfx('koel');
+  else if (r < 0.36) sfx('owl');
+  else if (r < 0.75) sfx('cricket');
+}, 1500);
