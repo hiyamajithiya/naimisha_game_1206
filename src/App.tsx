@@ -61,7 +61,7 @@ export default function App() {
         {screen === 'complete' && <CompleteScreen />}
         {inGame && <PuzzleBar />}
         {inGame && <DialogueBox />}
-        {inGame && <Toast />}
+        <Toast />
         {/* Cinema: a title card on arrival, and a fade from black on every cut. */}
         {screen === 'forest' && (
           <motion.div key={runId} className="title-card" aria-hidden="true" initial={{ opacity: 0, scale: 1.25 }} animate={{ opacity: [0, 1, 1, 0], scale: [1.25, 1, 1, 0.97] }} transition={{ duration: 3.6, times: [0, 0.25, 0.75, 1], ease: 'easeOut' }}>

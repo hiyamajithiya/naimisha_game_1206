@@ -5,6 +5,7 @@
   "ui.start": "Start Adventure",
   "ui.language": "Language",
   "ui.fullscreen": "Full screen",
+  "ui.fullscreenNo": "Full screen is not available in this browser. Open the game in Chrome, or add it to your home screen.",
   "ui.sound": "Sound and voice",
   "ui.settings": "Settings",
   "ui.restart": "Restart",

@@ -1,3 +1,4 @@
+import { toggleFullscreen } from '../app/Fullscreen';
 import { closeLore, closePuzzle, confirmPuzzle, nextLine, selectStone, shineLight, store } from '../state/store';
 
 /** One shared input object. Keyboard and the React touch joystick both write here; scenes read it each frame. */
@@ -24,6 +25,7 @@ export function resetInput() {
 const MOVE = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 
 function onKeyDown(e: KeyboardEvent) {
+  if (e.code === 'KeyF' && !e.repeat && !(e.target instanceof HTMLInputElement) && !e.ctrlKey && !e.metaKey && !e.altKey) void toggleFullscreen();
   const s = store.get();
   if (s.screen !== 'hub' && s.screen !== 'forest') return;
   // Typing a name in the speech bubble: letters must not move the avatar or skip the line. Enter confirms.
