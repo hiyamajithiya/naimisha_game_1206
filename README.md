@@ -12,7 +12,7 @@ This is a Build Day prototype, not a finished product. The earlier working name 
 
 More pictures and a full play-through recording (`naimisha-demo.webm`, no sound) are in the `screenshots/` folder.
 
-A 50-second promo reel is at `screenshots/naimisha-promo.webm` (no sound). Its source is `screenshots/promo.html`: serve the folder over http, open the page at 1280x720 and screen-record it to remake the reel.
+A 50-second promo reel is at `screenshots/naimisha-promo.mp4` (soft generated tone as sound track; `naimisha-promo.webm` is the silent original). Its source is `screenshots/promo.html`: serve the folder over http, open the page at 1280x720 and screen-record it to remake the reel.
 
 ## Play
 
