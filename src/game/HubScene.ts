@@ -43,7 +43,7 @@ export class HubScene extends Phaser.Scene {
     const s = store.get();
     const paused = !!s.dialogue || !!s.loreOpen;
     const p = this.player.root;
-    if (paused) this.player.animate(dt, false);
+    if (paused) this.player.halt(dt);
     else this.player.move(dt, (x, y) => x < 24 || x > VIEW.w - 24 || y < 270 || y > VIEW.h - 14);
     this.jugnu.follow(dt, p.x, p.y, HUB.portal.x >= p.x ? 1 : -1, false);
 

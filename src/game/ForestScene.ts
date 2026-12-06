@@ -91,7 +91,7 @@ export class ForestScene extends Phaser.Scene {
     this.dusk = new Dusk(this, 0.66);
     atmosphere(this, WORLD.w, WORLD.h);
 
-    this.cameras.main.setBounds(0, 0, WORLD.w, WORLD.h).startFollow(this.player.root, true, 0.12, 0.12);
+    this.cameras.main.setBounds(0, 0, WORLD.w, WORLD.h).startFollow(this.player.root, false, 0.1, 0.1);
     // Smoke-test hook, only with ?debug in the URL: lets a browser script place the avatar.
     if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { __player: this.player.root });
   }
@@ -127,21 +127,51 @@ export class ForestScene extends Phaser.Scene {
       cam.shake(900, 0.009);
       this.tweens.add({ targets: lion.img, y: -26, duration: 220, yoyo: true, repeat: 1, ease: 'Quad.easeOut' });
     });
-    this.time.delayedCall(2400, () => cam.pan(p.x, p.y, 600, 'Sine.easeInOut').zoomTo(1, 600, 'Sine.easeInOut'));
-    this.time.delayedCall(3050, () => {
-      cam.startFollow(p, true, 0.12, 0.12);
+    this.time.delayedCall(1900, () => cam.pan(p.x, p.y, 500, 'Sine.easeInOut').zoomTo(1, 500, 'Sine.easeInOut'));
+    this.time.delayedCall(2420, () => {
+      cam.startFollow(p, false, 0.1, 0.1);
       this.cine = false;
     });
   }
 
-  private blocked = (x: number, y: number) => {
-    if (x < 24 || x > WORLD.w - 24 || y < 70 || y > WORLD.h - 14) return true;
-    if (inPond(x, y, 8)) return true;
-    const hit = (cx: number, cy: number, r: number) => (x - cx) ** 2 + (y - cy) ** 2 < r * r;
-    if (hit(WELL.x, WELL.y - 12, 52) || hit(BANYAN.x, BANYAN.y - 6, 46) || hit(BIG_TREE.x, BIG_TREE.y - 6, 30)) return true;
-    if (hit(LION.x, LION.y + 10, 135)) return true;
-    if (hit(DEER.x, DEER.y, 30) || hit(MONKEY.x, MONKEY.y, 26) || (this.rabbitStill && hit(this.rabbit.x, this.rabbit.y, 24))) return true;
-    return OBSTACLES.some((o) => hit(o.x, o.y - 6, o.r + 10));
+  /** Hard edge of the world only. Everything round is handled by `resolve`, which slides the player past it. */
+  private blocked = (x: number, y: number) => x < 24 || x > WORLD.w - 24 || y < 70 || y > WORLD.h - 14 || inPond(x, y, 4);
+
+  /** Things the player cannot walk through, as circles at the feet. */
+  private solids = [
+    { x: WELL.x, y: WELL.y - 12, r: 52 }, { x: BANYAN.x, y: BANYAN.y - 6, r: 46 }, { x: BIG_TREE.x, y: BIG_TREE.y - 6, r: 30 },
+    { x: LION.x, y: LION.y + 10, r: 135 }, { x: DEER.x, y: DEER.y, r: 30 }, { x: MONKEY.x, y: MONKEY.y, r: 26 },
+    ...OBSTACLES.map((o) => ({ x: o.x, y: o.y - 6, r: o.r + 4 })),
+  ];
+
+  /** Pushes a position out of any obstacle along the shortest way, so the player glides round trees, rocks and the pond. */
+  private resolve = (x: number, y: number) => {
+    for (let pass = 0; pass < 2; pass++) {
+      for (const c of this.solids) {
+        const dx = x - c.x, dy = y - c.y;
+        if (Math.abs(dx) >= c.r || Math.abs(dy) >= c.r) continue;
+        const d = Math.hypot(dx, dy);
+        if (d < c.r) {
+          const k = d < 0.01 ? 0 : c.r / d;
+          x = d < 0.01 ? c.x + c.r : c.x + dx * k;
+          y = c.y + dy * k;
+        }
+      }
+      if (this.rabbitStill) {
+        const dx = x - this.rabbit.x, dy = y - this.rabbit.y, d = Math.hypot(dx, dy);
+        if (d < 24 && d > 0.01) {
+          x = this.rabbit.x + (dx / d) * 24;
+          y = this.rabbit.y + (dy / d) * 24;
+        }
+      }
+      // the pond is an ellipse: push out along its own radius
+      const u = (x - POND.x) / (POND.rx + 10), v = (y - POND.y) / (POND.ry + 10), n = Math.hypot(u, v);
+      if (n < 1 && n > 0.001) {
+        x = POND.x + (u / n) * (POND.rx + 10);
+        y = POND.y + (v / n) * (POND.ry + 10);
+      }
+    }
+    return { x, y };
   };
 
   update(_: number, delta: number) {
@@ -166,7 +196,7 @@ export class ForestScene extends Phaser.Scene {
         cam.stopFollow().pan(POND.x, POND.y - 30, 400, 'Sine.easeInOut');
       } else {
         p.setPosition(this.saved.x, this.saved.y);
-        cam.startFollow(p, true, 0.12, 0.12);
+        cam.startFollow(p, false, 0.1, 0.1);
       }
     }
     if (pz.lightUsed && !this.lotus.visible) {
@@ -187,8 +217,8 @@ export class ForestScene extends Phaser.Scene {
       p.x += (tx - p.x) * Math.min(1, dt * 10);
       this.player.animate(dt, moving);
       this.ring.setPosition(tx, STONE_Y);
-    } else if (paused) this.player.animate(dt, false);
-    else this.player.move(dt, this.blocked);
+    } else if (paused) this.player.halt(dt);
+    else this.player.move(dt, this.blocked, this.resolve);
 
     // The reflection is the avatar flipped top-to-bottom, directly below it. It moves because the player moves.
     this.reflection

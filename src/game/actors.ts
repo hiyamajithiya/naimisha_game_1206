@@ -12,6 +12,10 @@ export class Player {
   dir = 1;
   private t = 0;
   private stepT = 0;
+  private gait = 0;
+  private face = 1;
+  private vx = 0;
+  private vy = 0;
 
   constructor(scene: Phaser.Scene, x: number, y: number, avatar: Avatar) {
     const p = prop(scene, avatar === 'girl' ? 'girl' : 'player', x, y, 46);
@@ -19,27 +23,45 @@ export class Player {
     this.body = glow(p.img, 0xbfe6ff, 1.2); // moonlit rim so the avatar reads against the dark forest
   }
 
-  /** Flat collision at the feet; each axis is tried separately so the player slides along obstacles. */
-  move(dt: number, blocked: (x: number, y: number) => boolean) {
-    const m = getMove();
-    const nx = this.root.x + m.x * SPEED * dt, ny = this.root.y + m.y * SPEED * dt;
+  /**
+   * Smooth walking: speed eases in and out, and round obstacles push the avatar aside (`resolve`),
+   * so walking into a tree glides around it instead of stopping dead. `blocked` is the hard edge of the world.
+   */
+  move(dt: number, blocked: (x: number, y: number) => boolean, resolve?: (x: number, y: number) => { x: number; y: number }) {
+    const m = getMove(), k = Math.min(1, dt * 11);
+    this.vx += (m.x * SPEED - this.vx) * k;
+    this.vy += (m.y * SPEED - this.vy) * k;
+    let nx = this.root.x + this.vx * dt, ny = this.root.y + this.vy * dt;
+    if (resolve) ({ x: nx, y: ny } = resolve(nx, ny));
     if (!blocked(nx, this.root.y)) this.root.x = nx;
+    else this.vx = 0;
     if (!blocked(this.root.x, ny)) this.root.y = ny;
-    if (m.x) this.dir = m.x > 0 ? 1 : -1;
-    if ((m.x || m.y) && (this.stepT -= dt) <= 0) {
-      this.stepT = 0.27;
+    else this.vy = 0;
+    if (Math.abs(m.x) > 0.15) this.dir = m.x > 0 ? 1 : -1;
+    const moving = Math.hypot(this.vx, this.vy) > 30;
+    if (moving && (this.stepT -= dt) <= 0) {
+      this.stepT = 0.3;
       sfx('step');
     }
-    this.animate(dt, m.x !== 0 || m.y !== 0);
+    this.animate(dt, moving);
+  }
+
+  /** Stand still (conversation, cut-scene): no leftover speed when control returns. */
+  halt(dt: number) {
+    this.vx = this.vy = 0;
+    this.animate(dt, false);
   }
 
   /** Walk cycle from tweened transforms: hop, squash-and-stretch and a slight lean. */
   animate(dt: number, moving: boolean) {
     this.t += dt;
-    const step = Math.sin(this.t * 12);
-    this.body.y = moving ? -Math.abs(step) * 5 : 0;
-    this.body.setScale(0.5 * this.dir, 0.5 * (moving ? 1 + Math.cos(this.t * 24) * 0.035 : 1 + Math.sin(this.t * 2.2) * 0.015));
-    this.body.rotation = moving ? step * 0.05 : 0;
+    // `gait` eases between standing and walking, so the bob fades in and out instead of snapping
+    this.gait += ((moving ? 1 : 0) - this.gait) * Math.min(1, dt * 10);
+    this.face += (this.dir - this.face) * Math.min(1, dt * 14); // turn round smoothly instead of flipping in one frame
+    const step = Math.sin(this.t * 11), g = this.gait;
+    this.body.y = -(step * step) * 4 * g;
+    this.body.setScale(0.5 * (Math.abs(this.face) < 0.15 ? 0.15 * this.dir : this.face), 0.5 * (1 + Math.cos(this.t * 22) * 0.02 * g + Math.sin(this.t * 2.2) * 0.015 * (1 - g)));
+    this.body.rotation = step * 0.035 * g;
     this.root.setDepth(this.root.y);
   }
 }
