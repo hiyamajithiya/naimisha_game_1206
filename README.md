@@ -4,6 +4,14 @@ A short browser adventure for children, inspired by the Panchatantra tale of the
 
 This is a Build Day prototype, not a finished product. The earlier working name was "Jigyoo", which the planning documents (`PRD.md`, `TECH_SPEC.md`, `BUILD_PLAN.md`) still use.
 
+## Screenshots and video
+
+![Welcome screen](screenshots/01-welcome.png)
+![Pond puzzle](screenshots/11-reflection-on-lotus.png)
+![Ending](screenshots/16-ending-lion-leaps.png)
+
+More pictures and a full play-through recording (`naimisha-demo.webm`, no sound) are in the `screenshots/` folder.
+
 ## Play
 
 Needs Node.js 20 or newer.
